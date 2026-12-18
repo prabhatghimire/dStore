@@ -1,0 +1,50 @@
+{
+  "expo": {
+    "name": "dStore Retailer",
+    "slug": "dstore-retailer",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "dstore",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#12284C"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.dstore.retailer"
+    },
+    "android": {
+      "package": "com.dstore.retailer",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#12284C"
+      },
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/icon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-notifications",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#12284C"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": ""
+      }
+    }
+  }
+}

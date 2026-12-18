@@ -1,0 +1,29 @@
+{
+  "name": "dstore-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "B2B supply & distribution platform \u2014 retailer app, admin panel and API. Starting with the Maha Sasto replacement MVP.",
+  "scripts": {
+    "dev:api": "pnpm --filter @dstore/api start:dev",
+    "dev:admin": "pnpm --filter @dstore/admin dev",
+    "dev:mobile": "pnpm --filter @dstore/mobile start",
+    "build:api": "pnpm --filter @dstore/api build",
+    "build:admin": "pnpm --filter @dstore/admin build",
+    "typecheck:mobile": "pnpm --filter @dstore/mobile typecheck",
+    "test:api": "pnpm --filter @dstore/api test",
+    "db:migrate": "pnpm --filter @dstore/api prisma:migrate",
+    "db:seed": "pnpm --filter @dstore/api prisma:seed"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@10.23.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "esbuild"
+    ]
+  }
+}

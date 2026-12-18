@@ -1,0 +1,271 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  RETAILER
+}
+
+enum RetailerStatus {
+  PENDING
+  APPROVED
+  SUSPENDED
+}
+
+enum OrderStatus {
+  PLACED
+  APPROVED
+  ON_HOLD
+  DISPATCHED
+  DELIVERED
+  CANCELLED
+}
+
+enum OrderPaymentMethod {
+  COD
+  CREDIT
+}
+
+enum PaymentMethod {
+  CASH
+  ESEWA
+  KHALTI
+  BANK
+  CHEQUE
+}
+
+enum LedgerType {
+  CREDIT
+  PAYMENT
+  ADJUSTMENT
+}
+
+enum LedgerDirection {
+  DEBIT
+  CREDIT
+}
+
+enum StockMovementType {
+  PURCHASE_IN
+  ORDER_OUT
+  ADJUSTMENT
+  RETURN
+}
+
+enum Platform {
+  IOS
+  ANDROID
+  WEB
+}
+
+model User {
+  id           String        @id @default(uuid())
+  name         String
+  phone        String?       @unique
+  email        String?       @unique
+  passwordHash String?
+  role         Role          @default(RETAILER)
+  isActive     Boolean       @default(true)
+  retailer     Retailer?
+  deviceTokens DeviceToken[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Retailer {
+  id           String         @id @default(uuid())
+  userId       String         @unique
+  user         User           @relation(fields: [userId], references: [id])
+  shopName     String
+  ownerName    String
+  address      String?
+  area         String?
+  panVat       String?
+  status       RetailerStatus @default(PENDING)
+  creditLimit  Decimal        @default(0) @db.Decimal(12, 2)
+  outstanding  Decimal        @default(0) @db.Decimal(12, 2)
+  orders       Order[]
+  ledger       LedgerEntry[]
+  payments     Payment[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([status])
+}
+
+model OtpCode {
+  id        String    @id @default(uuid())
+  phone     String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int       @default(0)
+  consumedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([phone, createdAt])
+}
+
+model Category {
+  id        String    @id @default(uuid())
+  name      String
+  slug      String    @unique
+  imageUrl  String?
+  sortOrder Int       @default(0)
+  isActive  Boolean   @default(true)
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Product {
+  id                String          @id @default(uuid())
+  sku               String          @unique
+  name              String
+  categoryId        String
+  category          Category        @relation(fields: [categoryId], references: [id])
+  brand             String?
+  description       String?
+  imageUrl          String?
+  unit              String
+  price             Decimal         @db.Decimal(12, 2)
+  mrp               Decimal?        @db.Decimal(12, 2)
+  moq               Int             @default(1)
+  stockQty          Int             @default(0)
+  lowStockThreshold Int             @default(10)
+  isActive          Boolean         @default(true)
+  isFeatured        Boolean         @default(false)
+  movements         StockMovement[]
+  orderItems        OrderItem[]
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@index([categoryId, isActive])
+  @@index([name])
+}
+
+model StockMovement {
+  id          String            @id @default(uuid())
+  productId   String
+  product     Product           @relation(fields: [productId], references: [id])
+  type        StockMovementType
+  qtyChange   Int
+  note        String?
+  refType     String?
+  refId       String?
+  createdById String?
+  createdAt   DateTime          @default(now())
+
+  @@index([productId, createdAt])
+}
+
+model Order {
+  id             String             @id @default(uuid())
+  orderNo        String             @unique
+  retailerId     String
+  retailer       Retailer           @relation(fields: [retailerId], references: [id])
+  status         OrderStatus        @default(PLACED)
+  paymentMethod  OrderPaymentMethod
+  subtotal       Decimal            @db.Decimal(12, 2)
+  deliveryCharge Decimal            @db.Decimal(12, 2)
+  total          Decimal            @db.Decimal(12, 2)
+  notes          String?
+  deliveryDate   DateTime?
+  cancelReason   String?
+  codCollectedAt DateTime?
+  dispatchedAt   DateTime?
+  deliveredAt    DateTime?
+  items          OrderItem[]
+  events         OrderEvent[]
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  @@index([retailerId, createdAt])
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id          String  @id @default(uuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product @relation(fields: [productId], references: [id])
+  productName String
+  unit        String
+  qty         Int
+  unitPrice   Decimal @db.Decimal(12, 2)
+  lineTotal   Decimal @db.Decimal(12, 2)
+}
+
+model OrderEvent {
+  id        String       @id @default(uuid())
+  orderId   String
+  order     Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus OrderStatus?
+  toStatus  OrderStatus
+  note      String?
+  actorId   String?
+  actorRole String
+  createdAt DateTime     @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model LedgerEntry {
+  id           String          @id @default(uuid())
+  retailerId   String
+  retailer     Retailer        @relation(fields: [retailerId], references: [id])
+  type         LedgerType
+  direction    LedgerDirection
+  amount       Decimal         @db.Decimal(12, 2)
+  balanceAfter Decimal         @db.Decimal(12, 2)
+  refType      String?
+  refId        String?
+  note         String?
+  createdById  String?
+  createdAt    DateTime        @default(now())
+
+  @@index([retailerId, createdAt])
+}
+
+model Payment {
+  id          String        @id @default(uuid())
+  retailerId  String
+  retailer    Retailer      @relation(fields: [retailerId], references: [id])
+  amount      Decimal       @db.Decimal(12, 2)
+  method      PaymentMethod
+  reference   String?
+  note        String?
+  receivedAt  DateTime      @default(now())
+  createdById String?
+  createdAt   DateTime      @default(now())
+
+  @@index([retailerId, createdAt])
+}
+
+model DeviceToken {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token      String   @unique
+  platform   Platform @default(ANDROID)
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+}
+
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model Counter {
+  key   String @id
+  value Int
+}
