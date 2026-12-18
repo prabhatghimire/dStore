@@ -10,6 +10,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
+    "test": "jest --config jest.config.js",
     "doctor": "expo-doctor"
   },
   "dependencies": {

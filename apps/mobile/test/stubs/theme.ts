@@ -1,0 +1,22 @@
+/** Lightweight stand-in for src/theme.ts (which imports react-native) used only by Jest. */
+export const colors = {
+  navy: '#12284C',
+  blue: '#1F5FBF',
+  green: '#1B8A4B',
+  amber: '#B7791F',
+  red: '#C0392B',
+  ink: '#1B2430',
+  grey: '#6B7280',
+  surface: '#EEF2F8',
+  bg: '#F6F8FC',
+  card: '#FFFFFF',
+  border: '#DCE3EE',
+  borderStrong: '#C4CEDD',
+  white: '#FFFFFF',
+  navySoft: '#E8EDF6',
+  blueSoft: '#E7F0FC',
+  greenSoft: '#E4F3EA',
+  amberSoft: '#FBF1DF',
+  redSoft: '#FBE8E6',
+  overlay: 'rgba(15, 23, 42, 0.45)',
+} as const;
