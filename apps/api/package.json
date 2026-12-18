@@ -12,7 +12,11 @@
     "prisma:migrate": "prisma migrate deploy",
     "prisma:migrate:dev": "prisma migrate dev",
     "prisma:seed": "ts-node --transpile-only prisma/seed.ts",
-    "test": "node scripts/test-db.js && jest --runInBand",
+    "test": "pnpm test:unit && pnpm test:integration && pnpm test:e2e && pnpm test:regression",
+    "test:unit": "jest --config jest.unit.config.js",
+    "test:integration": "node scripts/test-db.js && jest --config jest.integration.config.js --runInBand",
+    "test:e2e": "node scripts/test-db.js && jest --config jest.e2e.config.js --runInBand",
+    "test:regression": "node scripts/test-db.js && jest --config jest.regression.config.js --runInBand",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -44,22 +48,5 @@
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^5.7.3"
-  },
-  "jest": {
-    "moduleFileExtensions": [
-      "js",
-      "json",
-      "ts"
-    ],
-    "rootDir": ".",
-    "testRegex": "test/.*\\.e2e-spec\\.ts$",
-    "transform": {
-      "^.+\\.(t|j)s$": "ts-jest"
-    },
-    "setupFiles": [
-      "<rootDir>/test/setup-env.ts"
-    ],
-    "testEnvironment": "node",
-    "testTimeout": 120000
   }
 }

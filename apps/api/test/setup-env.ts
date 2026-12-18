@@ -1,3 +1,5 @@
+import 'reflect-metadata';
+
 // Runs before any test module is imported (Jest `setupFiles`).
 process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL =
