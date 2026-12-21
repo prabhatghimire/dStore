@@ -21,7 +21,7 @@ pnpm db:migrate                                    # applies migrations to dstor
 pnpm db:seed                                       # admin user + demo catalog, retailers, orders
 pnpm dev:api                                       # http://localhost:4000/api/v1  (docs: /api/docs)
 pnpm dev:admin                                     # http://localhost:3000
-pnpm dev:web                                       # http://localhost:3001
+pnpm dev:web                                       # http://localhost:3002
 pnpm dev:mobile                                    # Expo — press a (Android) / i (iOS)
 ```
 

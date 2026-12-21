@@ -105,7 +105,7 @@ Note on COD accounting (D-15): COD uses the same khata ledger as credit sales. B
 
 | Environment | Purpose | Data | API URL pattern |
 | --- | --- | --- | --- |
-| Local | Developer machines | Seeded demo data | API `http://localhost:4000/api/v1` · shop web `http://localhost:3001` |
+| Local | Developer machines | Seeded demo data | API `http://localhost:4000/api/v1` · shop web `http://localhost:3002` |
 | Staging | Weekly demos, UAT | Copy of catalogue, anonymised retailers | `https://staging-api.<domain>` / `https://staging-admin.<domain>` / `https://staging-shop.<domain>` |
 | Production | Live | Real | `https://api.<domain>` / `https://admin.<domain>` / `https://shop.<domain>` |
 

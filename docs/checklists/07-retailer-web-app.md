@@ -40,7 +40,7 @@
 - [x] Web typecheck passes (`pnpm --filter @dstore/web typecheck`)
 - [x] Web tests pass (`pnpm --filter @dstore/web test` — api, format, cart, orders)
 - [x] Production build passes (`pnpm --filter @dstore/web build`)
-- [x] Runtime smoke: all routes return 200 from `next start` on port 3001
+- [x] Runtime smoke: all routes return 200 from `next start` on port 3002
 - [x] Full flow smoke-tested locally in the browser (sign in with OTP, home, catalog, product, cart, credit checkout, order placed, order detail, orders list, khata, account save, sign out)
 - [ ] Full flow verified in a browser against staging API
 - [x] 360×640 layout checked (automated browser check: no horizontal overflow on login, home, catalog, product, cart, checkout, orders, khata, account)

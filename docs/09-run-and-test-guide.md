@@ -21,7 +21,7 @@ No Docker is needed for local development.
 | --- | --- | --- | --- |
 | API | `apps/api` | NestJS 11 + Prisma 6 + PostgreSQL 18 | `http://localhost:4000/api/v1` (Swagger: `/api/docs`) |
 | Admin panel | `apps/admin` | Next.js 15 App Router + Tailwind | `http://localhost:3000` |
-| Retailer web app | `apps/web` | Next.js 15 App Router + Tailwind | `http://localhost:3001` |
+| Retailer web app | `apps/web` | Next.js 15 App Router + Tailwind | `http://localhost:3002` |
 | Retailer mobile app | `apps/mobile` | React Native 0.88 + Expo 58 | Expo dev server (QR code / simulator) |
 
 ## 3. First-time setup
@@ -71,7 +71,7 @@ Use one terminal per app:
 ```bash
 pnpm dev:api      # http://localhost:4000/api/v1
 pnpm dev:admin    # http://localhost:3000
-pnpm dev:web      # http://localhost:3001
+pnpm dev:web      # http://localhost:3002
 pnpm dev:mobile   # Expo: press a for Android, i for iOS
 ```
 
@@ -125,7 +125,7 @@ Last verified result: API 57 unit + 81 integration + 26 e2e + 19 regression, adm
 
 1. Start the API, admin, web and mobile apps.
 2. Admin: sign in, create a category and a product with stock.
-3. Web (`http://localhost:3001`): sign in as `9800000001`, browse the catalogue, add items to the cart, place a COD order.
+3. Web (`http://localhost:3002`): sign in as `9800000001`, browse the catalogue, add items to the cart, place a COD order.
 4. Mobile: sign in with the same number and check that the order and khata balance match the web app.
 5. Admin: approve and dispatch the order, then mark it delivered and record the COD collection.
 6. Web/mobile: the order timeline and khata statement show the new entries.
@@ -137,7 +137,7 @@ Last verified result: API 57 unit + 81 integration + 26 e2e + 19 regression, adm
 | --- | --- |
 | `ECONNREFUSED` / "Can't reach dStore" | API not running, wrong `NEXT_PUBLIC_API_URL` / `EXPO_PUBLIC_API_URL`, or the phone cannot reach your LAN IP |
 | Postgres connection error | `brew services start postgresql@18` (or `pg_ctl -D ... start`), then check the role/database names in `DATABASE_URL` |
-| `Port 3000/3001/4000 already in use` | Stop the other process (`lsof -ti tcp:3000 | xargs kill`) or change the port |
+| `Port 3000/3002/4000 already in use` | Stop the other process (`lsof -ti tcp:3000 | xargs kill`) or change the port |
 | "Your session has expired" | The token is stale after a reseed: sign in again (web clears the session automatically) |
 | Cart looks stale after a reseed | The cart is stored locally (`dstore_cart_v1`); open the cart once so it re-syncs against the API, or clear site data |
 | Integration tests fail with schema errors | Run `pnpm --filter @dstore/api test:integration` (its test-db script resets `dstore_test`) |
