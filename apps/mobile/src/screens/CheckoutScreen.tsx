@@ -213,7 +213,7 @@ export function CheckoutScreen({ navigation }: Props) {
 
   return (
     <Screen
-      edges={['top', 'right']}
+      edges={['top']}
       keyboard
       footer={footer}
       contentStyle={{ paddingBottom: spacing.xl }}
