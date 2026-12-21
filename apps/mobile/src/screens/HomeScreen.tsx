@@ -7,6 +7,7 @@ import { errorMessage } from '../api/client';
 import { getKhata } from '../api/khata';
 import { CartHeaderButton } from '../components/CartHeaderButton';
 import { ProductCard } from '../components/ProductCard';
+import { ProductImage } from '../components/ProductImage';
 import { useToast } from '../components/Toast';
 import {
   Button,
@@ -19,6 +20,7 @@ import {
   SectionHeader,
   type IconName,
 } from '../components/ui';
+import { useBuyAgain } from '../hooks/useBuyAgain';
 import { formatDate, formatNpr } from '../lib/format';
 import { stockInfo } from '../lib/products';
 import { ShopStackParamList } from '../navigation/types';
@@ -47,6 +49,7 @@ export function HomeScreen({ navigation }: Props) {
   const { retailer } = useAuth();
   const { settings, refresh: refreshSettings } = useSettings();
   const cart = useCart();
+  const buyAgain = useBuyAgain();
   const tabs = useTabs();
   const { showToast } = useToast();
 
@@ -244,6 +247,50 @@ export function HomeScreen({ navigation }: Props) {
             </View>
           </Card>
 
+          {buyAgain.items.length > 0 ? (
+            <View style={{ marginBottom: spacing.xl }}>
+              <SectionHeader title="Buy again" subtitle="From your last order" />
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={{ marginHorizontal: -spacing.lg }}
+                contentContainerStyle={{ paddingHorizontal: spacing.lg }}
+              >
+                {buyAgain.items.map(({ product }) => (
+                  <View key={product.id} style={styles.buyAgainCard}>
+                    <Pressable
+                      onPress={() => openProduct(product.id)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`View ${product.name}`}
+                      style={({ pressed }) => [pressed && { opacity: 0.85 }]}
+                    >
+                      <ProductImage uri={product.imageUrl} size={56} />
+                      <Text style={styles.buyAgainName} numberOfLines={2}>
+                        {product.name}
+                      </Text>
+                    </Pressable>
+                    <Text style={styles.buyAgainPrice} numberOfLines={1}>
+                      {formatNpr(product.price)}
+                    </Text>
+                    <Button
+                      title="Add"
+                      size="sm"
+                      icon="add"
+                      onPress={() => {
+                        const result = cart.addItem(product, product.moq);
+                        showToast(
+                          result.ok ? `${product.name} added to cart.` : result.message ?? 'Could not add this product.',
+                          result.ok ? 'success' : 'error',
+                        );
+                      }}
+                      style={{ marginTop: spacing.xs }}
+                    />
+                  </View>
+                ))}
+              </ScrollView>
+            </View>
+          ) : null}
+
           {catalogEmpty ? (
             <EmptyState
               icon="storefront-outline"
@@ -438,4 +485,15 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   categoryName: { ...type.bodyStrong, fontSize: 13, lineHeight: 18, textAlign: 'center' },
+  buyAgainCard: {
+    width: 132,
+    marginRight: spacing.md,
+    padding: spacing.sm,
+    borderRadius: radius.card,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  buyAgainName: { ...type.bodyStrong, fontSize: 13, lineHeight: 17, marginTop: spacing.sm, minHeight: 34 },
+  buyAgainPrice: { ...type.caption, marginTop: 2, color: colors.ink, fontWeight: '700' },
 });

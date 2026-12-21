@@ -26,6 +26,7 @@
 - [x] Cart: line items, stepper limits, remove, subtotal, delivery estimate, credit-limit warning
 - [x] Save for later: heart on product detail, persisted list in the cart with move-to-cart and remove
 - [x] Quick order: product code + quantity lookup, editable list, add all to cart
+- [x] Home buy-again strip from the latest order with one-tap add
 - [x] Checkout: COD and credit selection with remaining-limit text, delivery date chips, notes, totals, Place order
 - [x] Order placed screen with order number and continue shopping
 - [x] Cart badge and persistence across app restarts
