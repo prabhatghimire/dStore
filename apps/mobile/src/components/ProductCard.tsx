@@ -29,17 +29,26 @@ export function ProductCard({ product, onPress, onNotice }: ProductCardProps) {
   };
 
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${product.name}, ${formatNpr(product.price)} per ${product.unit}. ${stock.label}`}
-      style={({ pressed }) => [styles.card, pressed && { opacity: 0.9 }, unavailable && { opacity: 0.82 }]}
-    >
-      <ProductImage uri={product.imageUrl} size={68} />
+    <View style={[styles.card, unavailable && { opacity: 0.82 }]}>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={`View ${product.name}`}
+        style={({ pressed }) => [pressed && { opacity: 0.85 }]}
+      >
+        <ProductImage uri={product.imageUrl} size={68} />
+      </Pressable>
       <View style={styles.body}>
-        <Text style={styles.name} numberOfLines={2}>
-          {product.name}
-        </Text>
+        <Pressable
+          onPress={onPress}
+          accessibilityRole="button"
+          accessibilityLabel={`View ${product.name}`}
+          style={({ pressed }) => [pressed && { opacity: 0.85 }]}
+        >
+          <Text style={styles.name} numberOfLines={2}>
+            {product.name}
+          </Text>
+        </Pressable>
         <Text style={type.caption} numberOfLines={1}>
           {[product.brand, product.category?.name].filter(Boolean).join(' · ') || product.sku}
         </Text>
@@ -84,7 +93,7 @@ export function ProductCard({ product, onPress, onNotice }: ProductCardProps) {
           <Badge label={stock.label} bg={stock.bg} fg={stock.fg} size="sm" />
         </View>
       </View>
-    </Pressable>
+    </View>
   );
 }
 
