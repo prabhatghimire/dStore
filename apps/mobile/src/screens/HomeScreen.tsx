@@ -1,11 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { listCategories, listProducts } from '../api/catalog';
 import { errorMessage } from '../api/client';
 import { getKhata } from '../api/khata';
+import { listNotifications } from '../api/notifications';
 import { CartHeaderButton } from '../components/CartHeaderButton';
+import { NotificationsHeaderButton } from '../components/NotificationsHeaderButton';
 import { ProductCard } from '../components/ProductCard';
 import { ProductImage } from '../components/ProductImage';
 import { useToast } from '../components/Toast';
@@ -62,6 +65,7 @@ export function HomeScreen({ navigation }: Props) {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loadedOnce, setLoadedOnce] = useState(false);
+  const [unread, setUnread] = useState(0);
 
   const load = useCallback(
     async (mode: 'initial' | 'refresh' | 'silent') => {
@@ -101,6 +105,15 @@ export function HomeScreen({ navigation }: Props) {
   useEffect(() => {
     void load('initial');
   }, [load]);
+
+  // Keep the bell badge fresh when the shop returns to Home.
+  useFocusEffect(
+    useCallback(() => {
+      listNotifications({ take: 1 })
+        .then((res) => setUnread(res.unread))
+        .catch(() => undefined);
+    }, []),
+  );
 
   const handleRefresh = async () => {
     await Promise.all([load('refresh'), refreshSettings()]);
@@ -177,6 +190,7 @@ export function HomeScreen({ navigation }: Props) {
               <Text style={styles.khataChipValue}>{formatNpr(Math.max(0, balance))}</Text>
             </View>
           </Pressable>
+          <NotificationsHeaderButton unread={unread} onPress={() => navigation.navigate('Notifications')} />
           <CartHeaderButton onPress={() => tabs?.navigate('CartTab')} />
         </View>
 

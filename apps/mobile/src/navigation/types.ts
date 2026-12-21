@@ -15,6 +15,7 @@ export type ShopStackParamList = {
   };
   ProductDetail: { productId: string };
   QuickOrder: undefined;
+  Notifications: undefined;
   Checkout: undefined;
   OrderPlaced: { orderId: string; orderNo: string };
   OrderDetail: { orderId: string; orderNo?: string };

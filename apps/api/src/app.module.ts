@@ -9,6 +9,7 @@ import { RetailersModule } from './retailers/retailers.module';
 import { OrdersModule } from './orders/orders.module';
 import { KhataModule } from './khata/khata.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { NotificationsModule } from './notifications/notifications.module';
 import { SettingsModule } from './settings/settings.module';
 import { HealthController } from './health.controller';
 import { JwtAuthGuard, RolesGuard } from './common/guards';
@@ -32,6 +33,7 @@ import { JwtAuthGuard, RolesGuard } from './common/guards';
     RetailersModule,
     OrdersModule,
     DashboardModule,
+    NotificationsModule,
   ],
   controllers: [HealthController],
   providers: [

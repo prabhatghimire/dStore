@@ -1,10 +1,12 @@
 import type {
+  AppNotification,
   CategoryListResponse,
   KhataStatement,
   Order,
   OrderListResponse,
   OrderPaymentMethod,
   OrderStatus,
+  NotificationListResponse,
   Product,
   ProductListResponse,
   Retailer,
@@ -356,6 +358,28 @@ export function listOrders(query: OrdersQuery = {}): Promise<OrderListResponse> 
 
 export function getOrder(id: string): Promise<Order> {
   return api.get<Order>(`/me/orders/${encodeURIComponent(id)}`);
+}
+
+// ------------------------------------------------------- notifications API
+
+export interface NotificationsQuery {
+  take?: number;
+  skip?: number;
+}
+
+export function listNotifications(query: NotificationsQuery = {}): Promise<NotificationListResponse> {
+  return api.get<NotificationListResponse>('/me/notifications', {
+    take: query.take,
+    skip: query.skip,
+  });
+}
+
+export function markNotificationRead(id: string): Promise<AppNotification> {
+  return api.patch<AppNotification>(`/me/notifications/${encodeURIComponent(id)}/read`, {});
+}
+
+export function markAllNotificationsRead(): Promise<{ updated: number }> {
+  return api.post<{ updated: number }>('/me/notifications/read-all');
 }
 
 // ---------------------------------------------------------------- khata API

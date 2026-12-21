@@ -44,6 +44,22 @@ export interface Retailer {
   stats?: RetailerStats;
 }
 
+export interface AppNotification {
+  id: string;
+  type: string;
+  title: string;
+  body: string;
+  orderId: string | null;
+  readAt: string | null;
+  createdAt: string;
+}
+
+export interface NotificationListResponse {
+  items: AppNotification[];
+  total: number;
+  unread: number;
+}
+
 export interface Category {
   id: string;
   name: string;

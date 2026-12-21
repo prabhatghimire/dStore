@@ -414,6 +414,17 @@ export class OrdersService {
         },
       });
 
+      // The shop sees every status change in its notification list.
+      await tx.notification.create({
+        data: {
+          retailerId: order.retailerId,
+          type: 'ORDER_STATUS',
+          title: `Order ${order.orderNo} is now ${STATUS_LABEL[to].toLowerCase()}`,
+          body: note ?? defaultNote[to],
+          orderId: order.id,
+        },
+      });
+
       const updated = await tx.order.findUnique({ where: { id: orderId }, include: this.detailInclude });
       return serializeOrderDetail(updated);
     });

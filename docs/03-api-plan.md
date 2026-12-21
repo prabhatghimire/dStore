@@ -28,6 +28,9 @@ Retailer token claims: `{ sub: userId, role: "RETAILER", retailerId }`. Admin cl
 | GET | `/me/khata?take=&skip=` | `{ balance, creditLimit, pendingCredit, availableCredit, entries[], total }` — `availableCredit = creditLimit − balance − pendingCredit`; `pendingCredit` is the total of this shop's `PLACED`, `ON_HOLD` and `APPROVED` credit orders (not yet debited, D-16) |
 | GET | `/me/orders?status=&search=&take=&skip=` | Own orders, newest first, summary + items; `search` matches the order number (case-insensitive). Returns `{ items, total, counts }` where `counts` has `ALL` plus one count per status (computed before the status filter, after the search filter) |
 | GET | `/me/orders/:id` | Own order with items, events (status timeline) and delivery/COD fields (`dispatchedAt`, `deliveredAt`, `codCollectedAt`) |
+| GET | `/me/notifications?take=&skip=` | Own in-app notifications, newest first: `{ items, total, unread }` |
+| PATCH | `/me/notifications/:id/read` | Marks one notification read (404 if it belongs to another shop) |
+| POST | `/me/notifications/read-all` | Marks every unread notification read; returns `{ updated }` |
 
 ## 3. Catalog (auth: any; admin writes)
 

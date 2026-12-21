@@ -94,10 +94,26 @@ model Retailer {
   orders       Order[]
   ledger       LedgerEntry[]
   payments     Payment[]
+  notifications Notification[]
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 
   @@index([status])
+}
+
+model Notification {
+  id         String    @id @default(uuid())
+  retailerId String
+  retailer   Retailer  @relation(fields: [retailerId], references: [id], onDelete: Cascade)
+  type       String    @default("ORDER_STATUS")
+  title      String
+  body       String
+  orderId    String?
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([retailerId, createdAt])
+  @@index([retailerId, readAt])
 }
 
 model OtpCode {

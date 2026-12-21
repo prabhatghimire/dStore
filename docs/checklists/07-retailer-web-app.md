@@ -37,6 +37,7 @@
 - [x] Orders list with status badges, filter chips with counts, pagination, empty states
 - [x] Order search by order number (debounced, clearable, empty state)
 - [x] Orders CSV export for the current filter/search (quoted cells, dated filename)
+- [x] Notifications bell with unread badge, list, mark one/all read, opens the order
 - [x] Order detail: items, totals, delivery info, status timeline, payment hint, office-contact card
 - [x] Printable invoice page (print styles hide the app shell, itemised totals, office contact)
 - [x] Reorder from order detail and Buy again from the orders list (stock/MOQ clamped, unavailable items skipped)

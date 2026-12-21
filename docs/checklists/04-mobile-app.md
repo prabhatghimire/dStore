@@ -38,6 +38,7 @@
 
 - [x] Orders list with status badges, filter chips, pull to refresh
 - [x] Order search by order number (debounced, clearable, empty state)
+- [x] Notifications bell with unread badge, list, mark one/all read, opens the order
 - [x] Order detail: items, totals, delivery info, status timeline
 - [x] Reorder from order detail: items go back to the cart clamped to current stock/MOQ, unavailable items skipped
 - [x] Buy again from the orders list (shares the reorder hook and stock checks)

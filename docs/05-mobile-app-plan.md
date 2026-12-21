@@ -42,7 +42,8 @@ Each tab has its own stack so the order detail, product detail and checkout scre
 | 13 | Khata | Balance card (outstanding, credit limit, pending credit on open credit orders), credit-available bar, payments received, statement list (credit/debit with running balance), load older entries |
 | 14 | Account | Shop details, editable address/area, phone, PAN/VAT, sign out |
 | 15 | Quick order | Product code + quantity lookup, editable list of lines, add all to cart |
-| 16 | Status screens | Pending approval, suspended, offline/error, empty states |
+| 16 | Notifications | Order status updates, unread badge, mark one/all read, opens the order |
+| 17 | Status screens | Pending approval, suspended, offline/error, empty states |
 
 ## 3. Design tokens
 

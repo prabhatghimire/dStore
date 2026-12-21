@@ -510,6 +510,11 @@ describe('dStore API (e2e)', () => {
         .expect(200);
       expect(noMatch.body.items).toHaveLength(0);
 
+      const notifications = await api().get(`${PREFIX}/me/notifications`).set(bearer(r1.token)).expect(200);
+      expect(Array.isArray(notifications.body.items)).toBe(true);
+      expect(typeof notifications.body.unread).toBe('number');
+      await api().get(`${PREFIX}/me/notifications`).set(bearer(adminToken)).expect(403);
+
       const adminDetail = await api().get(`${PREFIX}/admin/orders/${orderId}`).set(bearer(adminToken)).expect(200);
       expect(adminDetail.body.retailer.phone).toBe(r1.phone);
 

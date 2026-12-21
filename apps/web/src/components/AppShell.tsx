@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { listNotifications } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useCart } from '@/store/CartContext';
 import { cx } from '@/lib/format';
@@ -40,6 +41,7 @@ function titleFor(pathname: string): string {
   if (pathname.startsWith('/orders/')) return 'Order detail';
   if (pathname === '/khata') return 'Khata';
   if (pathname === '/account') return 'Account';
+  if (pathname.startsWith('/notifications')) return 'Notifications';
   return 'dStore';
 }
 
@@ -112,6 +114,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { status, user, retailer, profile, signOut } = useAuth();
   const { lineCount } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
 
   const isAuthPath = pathname.startsWith('/login');
 
@@ -123,6 +126,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (status === 'signedOut' && !isAuthPath) router.replace('/login');
     if (status === 'signedIn' && isAuthPath) router.replace('/');
   }, [status, isAuthPath, router]);
+
+  // Refresh the notification badge on every route change.
+  useEffect(() => {
+    if (status !== 'signedIn') {
+      setUnread(0);
+      return;
+    }
+    listNotifications({ take: 1 })
+      .then((res) => setUnread(res.unread))
+      .catch(() => undefined);
+  }, [status, pathname]);
 
   if (status === 'bootstrapping') return <BootSplash />;
   if (status === 'offline') return <OfflineGate />;
@@ -222,6 +236,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <h1 className="truncate text-[15px] font-semibold text-ink">{titleFor(pathname)}</h1>
 
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            <Link
+              href="/notifications"
+              className="relative inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-500 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+              title="Notifications"
+              aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
+            >
+              <Icon name="bell" className="h-4 w-4" />
+              <span className="hidden sm:inline">Notifications</span>
+              {unread > 0 && (
+                <span className="num rounded-full bg-warn px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
+                  {unread > 99 ? '99+' : unread}
+                </span>
+              )}
+            </Link>
+
             <Link
               href="/cart"
               className="relative inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-500 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"

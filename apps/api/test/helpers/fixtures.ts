@@ -6,6 +6,7 @@ import { OrdersService } from '../../src/orders/orders.service';
 import { CatalogService } from '../../src/catalog/catalog.service';
 import { RetailersService } from '../../src/retailers/retailers.service';
 import { DashboardService } from '../../src/dashboard/dashboard.service';
+import { NotificationsService } from '../../src/notifications/notifications.service';
 import { AuthService } from '../../src/auth/auth.service';
 import { AuthUser } from '../../src/common/decorators';
 
@@ -26,9 +27,10 @@ export function buildServices(prisma: PrismaService) {
   const catalog = new CatalogService(prisma);
   const retailers = new RetailersService(prisma);
   const dashboard = new DashboardService(prisma);
+  const notifications = new NotificationsService(prisma);
   const jwt = new JwtService({ secret: process.env.JWT_SECRET || 'test-secret' });
   const auth = new AuthService(prisma, jwt);
-  return { settings, khata, orders, catalog, retailers, dashboard, auth, jwt };
+  return { settings, khata, orders, catalog, retailers, dashboard, notifications, auth, jwt };
 }
 
 export async function seedAdmin(prisma: PrismaService) {
