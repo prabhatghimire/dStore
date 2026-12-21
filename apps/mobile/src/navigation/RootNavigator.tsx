@@ -16,6 +16,7 @@ import { OrderDetailScreen } from '../screens/OrderDetailScreen';
 import { OrderPlacedScreen } from '../screens/OrderPlacedScreen';
 import { OrdersScreen } from '../screens/OrdersScreen';
 import { ProductDetailScreen } from '../screens/ProductDetailScreen';
+import { QuickOrderScreen } from '../screens/QuickOrderScreen';
 import { AccountStatusScreen } from '../screens/auth/AccountStatusScreen';
 import { OtpScreen } from '../screens/auth/OtpScreen';
 import { RegisterScreen } from '../screens/auth/RegisterScreen';
@@ -83,6 +84,7 @@ function HomeStackNavigator() {
       <HomeStack.Screen name="Root" component={HomeScreen} options={{ headerShown: false }} />
       <HomeStack.Screen name="Catalog" component={CatalogScreen} options={catalogOptions} />
       <HomeStack.Screen name="ProductDetail" component={ProductDetailScreen} options={productOptions} />
+      <HomeStack.Screen name="QuickOrder" component={QuickOrderScreen} options={{ title: 'Quick order' }} />
       <HomeStack.Screen name="Checkout" component={CheckoutScreen} options={checkoutOptions} />
       <HomeStack.Screen name="OrderPlaced" component={OrderPlacedScreen} options={orderPlacedOptions} />
       <HomeStack.Screen name="OrderDetail" component={OrderDetailScreen} options={detailOptions} />

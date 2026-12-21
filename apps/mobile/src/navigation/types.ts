@@ -14,6 +14,7 @@ export type ShopStackParamList = {
     focusSearch?: boolean;
   };
   ProductDetail: { productId: string };
+  QuickOrder: undefined;
   Checkout: undefined;
   OrderPlaced: { orderId: string; orderNo: string };
   OrderDetail: { orderId: string; orderNo?: string };

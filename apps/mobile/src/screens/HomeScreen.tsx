@@ -209,6 +209,17 @@ export function HomeScreen({ navigation }: Props) {
             <Ionicons name="chevron-forward" size={18} color={colors.grey} />
           </Pressable>
 
+          <Pressable
+            onPress={() => navigation.navigate('QuickOrder')}
+            accessibilityRole="button"
+            accessibilityLabel="Quick order by product code"
+            style={({ pressed }) => [styles.quickOrder, pressed && { opacity: 0.85 }]}
+          >
+            <Ionicons name="barcode-outline" size={16} color={colors.blue} />
+            <Text style={styles.quickOrderText}>Quick order by product code</Text>
+            <Ionicons name="chevron-forward" size={16} color={colors.grey} />
+          </Pressable>
+
           {/* Credit hint */}
           <Card style={styles.creditCard} onPress={() => tabs?.navigate('KhataTab')} accessibilityLabel="Khata credit summary">
             <View style={styles.creditTop}>
@@ -374,6 +385,19 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   searchText: { ...type.body, color: colors.grey, flex: 1, marginLeft: spacing.sm },
+  quickOrder: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 40,
+    paddingHorizontal: spacing.md,
+    marginTop: -spacing.sm,
+    marginBottom: spacing.lg,
+    borderRadius: radius.button,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  quickOrderText: { ...type.body, flex: 1, marginLeft: spacing.sm, color: colors.ink, fontWeight: '600' },
   creditCard: { backgroundColor: colors.navy, borderColor: colors.navy, padding: spacing.lg, marginBottom: spacing.xl },
   creditTop: { flexDirection: 'row', alignItems: 'center' },
   creditIcon: {

@@ -31,7 +31,7 @@ Each tab has its own stack so the order detail, product detail and checkout scre
 | 2 | Request account | Phone, owner name, shop name, address, area → submits, shows "We will call you" state |
 | 3 | Sign in | Phone input (10-digit validation), Continue |
 | 4 | OTP | 6-digit code input, resend timer, dev hint when API returns `devCode` |
-| 5 | Home | Store notice banner, search box, category tiles, featured product list, low-stock/credit hints |
+| 5 | Home | Store notice banner, search box, quick-order entry, category tiles, featured product list, low-stock/credit hints |
 | 6 | Category / Search | Product list with category chips; product card: image/placeholder, name, brand, unit, price, stock state, Add button |
 | 7 | Product detail | Image, name, brand, unit, MOQ, price, description, quantity stepper (min = MOQ), Add to cart |
 | 8 | Cart | Line items (qty stepper, remove), subtotal, delivery charge estimate, credit-limit warning for CREDIT, Checkout button, saved-for-later list with move-to-cart |
@@ -41,7 +41,8 @@ Each tab has its own stack so the order detail, product detail and checkout scre
 | 12 | Order detail | Items, totals, delivery info, timeline (Placed → Approved → Dispatched → Delivered), cancel hint (call office), reorder items back to cart |
 | 13 | Khata | Balance card (outstanding, credit limit, pending credit on open credit orders), credit-available bar, payments received, statement list (credit/debit with running balance), load older entries |
 | 14 | Account | Shop details, editable address/area, phone, PAN/VAT, sign out |
-| 15 | Status screens | Pending approval, suspended, offline/error, empty states |
+| 15 | Quick order | Product code + quantity lookup, editable list of lines, add all to cart |
+| 16 | Status screens | Pending approval, suspended, offline/error, empty states |
 
 ## 3. Design tokens
 
