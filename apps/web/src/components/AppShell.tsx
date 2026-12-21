@@ -21,6 +21,7 @@ interface NavItem {
 const NAV: NavItem[] = [
   { href: '/', label: 'Home', icon: 'storefront', match: (p) => p === '/' },
   { href: '/catalog', label: 'Catalog', icon: 'products', match: (p) => p.startsWith('/catalog') },
+  { href: '/quick-order', label: 'Quick order', icon: 'keypad', match: (p) => p.startsWith('/quick-order') },
   { href: '/cart', label: 'Cart', icon: 'cart', match: (p) => p.startsWith('/cart') },
   { href: '/orders', label: 'Orders', icon: 'receipt', match: (p) => p.startsWith('/orders') },
   { href: '/khata', label: 'Khata', icon: 'book', match: (p) => p.startsWith('/khata') },
@@ -30,6 +31,7 @@ const NAV: NavItem[] = [
 function titleFor(pathname: string): string {
   if (pathname === '/') return 'Home';
   if (pathname === '/catalog') return 'Catalog';
+  if (pathname.startsWith('/quick-order')) return 'Quick order';
   if (pathname.startsWith('/products/')) return 'Product';
   if (pathname === '/cart') return 'Cart';
   if (pathname === '/checkout') return 'Checkout';
