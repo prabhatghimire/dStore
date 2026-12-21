@@ -25,6 +25,7 @@
 - [x] Catalog: category chips, debounced search, pagination, empty states, stock sync notices
 - [x] Product detail: quantity stepper at MOQ, stock notices, line total, add to cart, unavailable state
 - [x] Cart: line items, stepper limits, remove, clear, subtotal, delivery estimate, minimum-order and credit warnings
+- [x] Save for later: product-page toggle, persisted list in the cart with move-to-cart and remove
 - [x] Checkout: COD/credit selection with remaining limit, delivery date chips + date input, notes, totals, place order
 - [x] Order placed page with order number and next steps
 

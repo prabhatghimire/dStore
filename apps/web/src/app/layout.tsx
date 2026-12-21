@@ -5,6 +5,7 @@ import { Monitoring } from '@/components/Monitoring';
 import { ToastProvider } from '@/components/Toast';
 import { AuthProvider } from '@/lib/auth';
 import { CartProvider } from '@/store/CartContext';
+import { SavedProvider } from '@/store/SavedContext';
 import { SettingsProvider } from '@/store/SettingsContext';
 
 export const metadata: Metadata = {
@@ -24,10 +25,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ToastProvider>
           <AuthProvider>
             <CartProvider>
-              <SettingsProvider>
-                <Monitoring />
-                <AppShell>{children}</AppShell>
-              </SettingsProvider>
+              <SavedProvider>
+                <SettingsProvider>
+                  <Monitoring />
+                  <AppShell>{children}</AppShell>
+                </SettingsProvider>
+              </SavedProvider>
             </CartProvider>
           </AuthProvider>
         </ToastProvider>

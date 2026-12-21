@@ -12,6 +12,7 @@ import { getProduct, isApiError } from '@/lib/api';
 import { maxQtyFor, minQtyFor, stockInfo } from '@/lib/cart';
 import { formatNpr } from '@/lib/format';
 import { useCart } from '@/store/CartContext';
+import { useSaved } from '@/store/SavedContext';
 import type { Product } from '@/lib/types';
 
 export default function ProductDetailPage() {
@@ -19,6 +20,7 @@ export default function ProductDetailPage() {
   const params = useParams<{ id: string }>();
   const productId = String(params.id);
   const cart = useCart();
+  const savedList = useSaved();
   const { toast } = useToast();
 
   const [product, setProduct] = useState<Product | null>(null);
@@ -86,6 +88,7 @@ export default function ProductDetailPage() {
   const min = minQtyFor(product);
   const max = maxQtyFor(product);
   const inCart = cart.qtyOf(product.id);
+  const saved = savedList.isSaved(product.id);
   const orderable = stock.orderable;
   const unit = product.unit;
   const lineTotal = product.price * qty;
@@ -232,6 +235,20 @@ export default function ProductDetailPage() {
                 Go to cart
               </Button>
             )}
+            <Button
+              variant="secondary"
+              size="md"
+              fullWidth
+              className="mt-2"
+              icon="heart"
+              onClick={() => {
+                savedList.toggle(product);
+                capture('saved_item_toggled', { product_id: product.id, saved: !saved });
+                toast(saved ? `Removed ${product.name} from saved items.` : `Saved ${product.name} for later.`, 'info');
+              }}
+            >
+              {saved ? 'Saved for later' : 'Save for later'}
+            </Button>
           </div>
         </div>
       </div>

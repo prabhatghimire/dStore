@@ -12,6 +12,7 @@ import { getKhata } from '@/lib/api';
 import { formatNpr, pluralize, roundMoney } from '@/lib/format';
 import { useAuth } from '@/lib/auth';
 import { useCart, type CartLine } from '@/store/CartContext';
+import { useSaved } from '@/store/SavedContext';
 import { useSettings } from '@/store/SettingsContext';
 import type { KhataStatement } from '@/lib/types';
 
@@ -80,6 +81,7 @@ export default function CartPage() {
           actionLabel="Browse products"
           onAction={() => router.push('/catalog')}
         />
+        <SavedForLater />
       </div>
     );
   }
@@ -265,6 +267,71 @@ export default function CartPage() {
             {belowMinimum ? `Add ${formatNpr(shortfall)} more to order` : 'Proceed to checkout'}
           </Button>
         </div>
+
+        <SavedForLater />
+      </div>
+    </div>
+  );
+}
+
+/** Products kept for later from the product page; independent of the current cart. */
+function SavedForLater() {
+  const saved = useSaved();
+  const cart = useCart();
+  const { toast } = useToast();
+
+  if (!saved.hydrated || saved.items.length === 0) return null;
+
+  return (
+    <div className="mt-6">
+      <SectionHeader title="Saved for later" subtitle="Kept for your next order" />
+      <div className="mt-3 space-y-3">
+        {saved.items.map((product) => {
+          const out = product.stockQty < product.moq;
+          return (
+            <Card key={product.id}>
+              <div className="flex items-start gap-3 p-3">
+                <ProductImage uri={product.imageUrl} size={48} />
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-2 text-sm font-semibold text-ink">{product.name}</p>
+                  <p className="truncate text-xs text-muted">
+                    {formatNpr(product.price)} per {product.unit}
+                  </p>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={out ? undefined : 'cart'}
+                    className="mt-2"
+                    disabled={out}
+                    onClick={() => {
+                      const result = cart.addItem(product, product.moq);
+                      if (result.ok) saved.remove(product.id);
+                      toast(
+                        result.ok
+                          ? `Moved ${product.name} to your cart.`
+                          : result.message ?? 'Could not add this product to the cart.',
+                        result.ok ? 'success' : 'error',
+                      );
+                    }}
+                  >
+                    {out ? 'Out of stock' : 'Move to cart'}
+                  </Button>
+                </div>
+                <button
+                  type="button"
+                  aria-label={`Remove ${product.name} from saved items`}
+                  onClick={() => {
+                    saved.remove(product.id);
+                    toast('Removed from saved items.', 'info');
+                  }}
+                  className="rounded p-1 text-slate-400 transition hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                >
+                  <Icon name="close" className="h-4 w-4" />
+                </button>
+              </div>
+            </Card>
+          );
+        })}
       </div>
     </div>
   );
