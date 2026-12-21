@@ -8,6 +8,7 @@ import { useToast } from '@/components/Toast';
 import { Button, EmptyState, ErrorState, Input, LoadingState, Notice } from '@/components/ui';
 import { errorMessage, listCategories, listProducts } from '@/lib/api';
 import { useDebounced } from '@/lib/hooks';
+import { useSearchHistory } from '@/hooks/useSearchHistory';
 import { useCart } from '@/store/CartContext';
 import type { Category, Product } from '@/lib/types';
 
@@ -27,6 +28,7 @@ function CatalogContent() {
   const paramKey = params.toString();
   const { toast } = useToast();
   const { syncProducts } = useCart();
+  const searchHistory = useSearchHistory();
 
   const featured = params.get('featured') === '1' || params.get('featured') === 'true';
   const paramTitle = params.get('title');
@@ -64,6 +66,15 @@ function CatalogContent() {
       cancelled = true;
     };
   }, []);
+
+  // Remember a search once the shopkeeper stops typing for a while.
+  useEffect(() => {
+    if (!query) return;
+    const timer = window.setTimeout(() => searchHistory.remember(query), 2000);
+    return () => window.clearTimeout(timer);
+    // remember is stable; the history value itself must not re-trigger this.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]);
 
   const fetchFirst = useCallback(
     async (mode: 'initial' | 'refresh') => {
@@ -210,6 +221,46 @@ function CatalogContent() {
           }
         />
       </div>
+
+      {searchInput.length === 0 && searchHistory.history.length > 0 && (
+        <div className="mt-3">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-bold text-ink">Recent searches</p>
+            <button
+              type="button"
+              onClick={searchHistory.clear}
+              className="rounded px-1 py-0.5 text-xs font-bold text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+            >
+              Clear
+            </button>
+          </div>
+          <div className="mt-1.5 flex flex-wrap gap-2">
+            {searchHistory.history.map((term) => (
+              <span
+                key={term}
+                className="inline-flex min-h-[32px] items-center rounded-full border border-slate-200 bg-white pl-3 pr-1 text-xs text-ink"
+              >
+                <button
+                  type="button"
+                  onClick={() => setSearchInput(term)}
+                  aria-label={`Search ${term}`}
+                  className="max-w-[160px] truncate rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                >
+                  {term}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => searchHistory.remove(term)}
+                  aria-label={`Remove ${term} from recent searches`}
+                  className="ml-1 rounded p-1 text-slate-400 transition hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                >
+                  <Icon name="close" className="h-3 w-3" />
+                </button>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       {!featured && categories.length > 0 && (
         <div className="mt-3 flex gap-2 overflow-x-auto pb-2">
