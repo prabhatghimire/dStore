@@ -3,6 +3,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInputInstance, View } from 'react-native';
 import { listCategories, listProducts } from '../api/catalog';
+import { useSearchHistory } from '../hooks/useSearchHistory';
 import { errorMessage } from '../api/client';
 import { CartHeaderButton } from '../components/CartHeaderButton';
 import { ProductCard } from '../components/ProductCard';
@@ -24,6 +25,7 @@ export function CatalogScreen({ navigation, route }: Props) {
   const tabs = useTabs();
   const { showToast } = useToast();
   const { syncProducts } = useCart();
+  const searchHistory = useSearchHistory();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryId, setCategoryId] = useState<string | undefined>(params.categoryId);
@@ -88,6 +90,15 @@ export function CatalogScreen({ navigation, route }: Props) {
     const timer = setTimeout(() => setQuery(trimmed), SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [searchInput, query]);
+
+  // Remember a search once the shopkeeper stops typing for a while.
+  useEffect(() => {
+    if (!query) return;
+    const timer = setTimeout(() => searchHistory.remember(query), 2000);
+    return () => clearTimeout(timer);
+    // remember is stable; the history value itself must not re-trigger this.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]);
 
   const fetchFirst = useCallback(
     async (mode: 'initial' | 'refresh') => {
@@ -222,6 +233,41 @@ export function CatalogScreen({ navigation, route }: Props) {
             ) : undefined
           }
         />
+
+        {searchInput.length === 0 && searchHistory.history.length > 0 ? (
+          <View style={{ marginBottom: spacing.md }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text style={type.captionStrong}>Recent searches</Text>
+              <Pressable onPress={searchHistory.clear} accessibilityRole="button" hitSlop={8}>
+                <Text style={[type.caption, { color: colors.blue, fontWeight: '700' }]}>Clear</Text>
+              </Pressable>
+            </View>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: spacing.xs }}>
+              {searchHistory.history.map((term) => (
+                <View key={term} style={styles.historyChip}>
+                  <Pressable
+                    onPress={() => setSearchInput(term)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Search ${term}`}
+                  >
+                    <Text style={styles.historyText} numberOfLines={1}>
+                      {term}
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => searchHistory.remove(term)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Remove ${term} from recent searches`}
+                    hitSlop={6}
+                    style={{ marginLeft: 4 }}
+                  >
+                    <Ionicons name="close" size={13} color={colors.grey} />
+                  </Pressable>
+                </View>
+              ))}
+            </View>
+          </View>
+        ) : null}
 
         {!featured && categories.length > 0 ? (
           <ScrollView
@@ -371,5 +417,18 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: colors.navy, borderColor: colors.navy },
   chipText: { ...type.body, fontSize: 13, fontWeight: '600', color: colors.ink },
   chipTextActive: { color: colors.white },
+  historyChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 32,
+    paddingHorizontal: spacing.sm,
+    marginRight: spacing.sm,
+    marginBottom: spacing.xs,
+    borderRadius: radius.chip,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  historyText: { ...type.caption, color: colors.ink, maxWidth: 140 },
   listWrap: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
 });

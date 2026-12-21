@@ -22,6 +22,7 @@
 
 - [x] Home: store notice, search, category tiles, featured products, loading/empty/error
 - [x] Category and search list with category chips, pull to refresh
+- [x] Recent searches remembered on the catalog (chips with remove and clear)
 - [x] Product detail with quantity stepper starting at MOQ, Add to cart, out-of-stock state
 - [x] Cart: line items, stepper limits, remove, subtotal, delivery estimate, credit-limit warning
 - [x] Save for later: heart on product detail, persisted list in the cart with move-to-cart and remove

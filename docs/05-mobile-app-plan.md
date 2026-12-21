@@ -32,7 +32,7 @@ Each tab has its own stack so the order detail, product detail and checkout scre
 | 3 | Sign in | Phone input (10-digit validation), Continue |
 | 4 | OTP | 6-digit code input, resend timer, dev hint when API returns `devCode` |
 | 5 | Home | Store notice banner, search box, quick-order entry, buy-again strip, category tiles, recently-viewed strip, featured product list, low-stock/credit hints |
-| 6 | Category / Search | Product list with category chips; product card: image/placeholder, name, brand, unit, price, stock state, Add button |
+| 6 | Category / Search | Product list with category chips and recent-search chips; product card: image/placeholder, name, brand, unit, price, stock state, Add button |
 | 7 | Product detail | Image, name, brand, unit, MOQ, price, description, quantity stepper (min = MOQ), Add to cart |
 | 8 | Cart | Line items (qty stepper, remove), subtotal, delivery charge estimate, credit-limit warning for CREDIT, Checkout button, saved-for-later list with move-to-cart |
 | 9 | Checkout | Payment method selector (COD always; Credit khata only when limit available, shows remaining limit), requested delivery date (chips: Today / Tomorrow / pick), notes, totals, Place order |
