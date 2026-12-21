@@ -22,6 +22,7 @@ import { formatNpr } from '../lib/format';
 import { maxQtyFor, minQtyFor, stockInfo } from '../lib/products';
 import { ShopStackParamList } from '../navigation/types';
 import { useCart } from '../store/CartContext';
+import { useSaved } from '../store/SavedContext';
 import { colors, spacing, type } from '../theme';
 import { Product } from '../types';
 
@@ -30,6 +31,7 @@ type Props = NativeStackScreenProps<ShopStackParamList, 'ProductDetail'>;
 export function ProductDetailScreen({ navigation, route }: Props) {
   const { productId } = route.params;
   const cart = useCart();
+  const savedList = useSaved();
   const { showToast } = useToast();
 
   const [product, setProduct] = useState<Product | null>(null);
@@ -105,6 +107,7 @@ export function ProductDetailScreen({ navigation, route }: Props) {
   const min = minQtyFor(product);
   const max = maxQtyFor(product);
   const inCart = cart.qtyOf(product.id);
+  const saved = savedList.isSaved(product.id);
   const orderable = stock.orderable;
   const unit = product.unit;
   const lineTotal = product.price * qty;
@@ -143,6 +146,18 @@ export function ProductDetailScreen({ navigation, route }: Props) {
         icon={orderable ? 'cart-outline' : undefined}
         disabled={!orderable}
         onPress={handleAdd}
+      />
+      <Button
+        title={saved ? 'Saved for later' : 'Save for later'}
+        variant="secondary"
+        size="lg"
+        fullWidth
+        icon={saved ? 'heart' : 'heart-outline'}
+        onPress={() => {
+          savedList.toggle(product);
+          showToast(saved ? `Removed ${product.name} from saved items.` : `Saved ${product.name} for later.`, 'info');
+        }}
+        style={{ marginTop: spacing.sm }}
       />
     </View>
   );

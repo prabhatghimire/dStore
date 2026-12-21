@@ -28,6 +28,7 @@ import { useCart } from '../store/CartContext';
 import { useSettings } from '../store/SettingsContext';
 import { cardBase, colors, radius, spacing, TOUCH, type } from '../theme';
 import { Category, KhataStatement, Product } from '../types';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 type Props = NativeStackScreenProps<ShopStackParamList, 'Root'>;
 
@@ -132,7 +133,7 @@ export function HomeScreen({ navigation }: Props) {
   const catalogEmpty = categories.length === 0 && featured.length === 0;
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top']}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={styles.content}
@@ -334,7 +335,7 @@ export function HomeScreen({ navigation }: Props) {
           )}
         </View>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
 

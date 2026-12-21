@@ -6,6 +6,7 @@ import { installNotificationHandler } from './src/lib/notifications';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { AuthProvider } from './src/store/AuthContext';
 import { CartProvider } from './src/store/CartContext';
+import { SavedProvider } from './src/store/SavedContext';
 import { SettingsProvider } from './src/store/SettingsContext';
 
 // Show order-update notifications as banners while the app is open (no-op on web).
@@ -21,10 +22,12 @@ export default function App() {
       <ToastProvider>
         <AuthProvider>
           <CartProvider>
-            <SettingsProvider>
-              <RootNavigator />
-              <StatusBar style="dark" />
-            </SettingsProvider>
+            <SavedProvider>
+              <SettingsProvider>
+                <RootNavigator />
+                <StatusBar style="dark" />
+              </SettingsProvider>
+            </SavedProvider>
           </CartProvider>
         </AuthProvider>
       </ToastProvider>

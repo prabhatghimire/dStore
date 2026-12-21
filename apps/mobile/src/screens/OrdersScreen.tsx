@@ -130,7 +130,7 @@ export function OrdersScreen({ navigation }: Props) {
       onRefresh={() => {
         void load('refresh');
       }}
-      contentStyle={{ paddingTop: spacing.xl }}
+    // contentStyle={{ paddingTop: spacing.xl }}
     >
       <ScreenTitle title="My orders" subtitle="Track what you ordered and where it is now" />
 

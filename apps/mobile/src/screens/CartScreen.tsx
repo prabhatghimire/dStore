@@ -13,6 +13,7 @@ import { ShopStackParamList } from '../navigation/types';
 import { useTabs } from '../navigation/useTabs';
 import { useAuth } from '../store/AuthContext';
 import { CartLine, useCart } from '../store/CartContext';
+import { useSaved } from '../store/SavedContext';
 import { useSettings } from '../store/SettingsContext';
 import { colors, spacing, type } from '../theme';
 import { KhataStatement } from '../types';
@@ -90,6 +91,7 @@ export function CartScreen({ navigation }: Props) {
           actionLabel="Browse products"
           onAction={() => tabs?.navigate('HomeTab', { screen: 'Catalog', params: { title: 'All products' } })}
         />
+        <SavedForLater />
       </Screen>
     );
   }
@@ -273,7 +275,70 @@ export function CartScreen({ navigation }: Props) {
           Delivery is confirmed when the office approves your order. Final totals are rechecked on the server.
         </Text>
       </Card>
+
+      <SavedForLater />
     </Screen>
+  );
+}
+
+/** Products kept for later from the product screen; independent of the current cart. */
+function SavedForLater() {
+  const saved = useSaved();
+  const cart = useCart();
+  const { showToast } = useToast();
+
+  if (!saved.hydrated || saved.items.length === 0) return null;
+
+  return (
+    <View style={{ marginTop: spacing.xl }}>
+      <SectionHeader title="Saved for later" subtitle="Kept for your next order" />
+      {saved.items.map((product) => {
+        const out = product.stockQty < product.moq;
+        return (
+          <Card key={product.id} style={{ marginBottom: spacing.sm }}>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+              <ProductImage uri={product.imageUrl} size={48} />
+              <View style={{ flex: 1, marginLeft: spacing.md, minWidth: 0 }}>
+                <Text style={type.bodyStrong} numberOfLines={2}>
+                  {product.name}
+                </Text>
+                <Text style={type.caption} numberOfLines={1}>
+                  {formatNpr(product.price)} per {product.unit}
+                </Text>
+                <Button
+                  title={out ? 'Out of stock' : 'Move to cart'}
+                  variant="secondary"
+                  size="sm"
+                  icon={out ? undefined : 'cart-outline'}
+                  disabled={out}
+                  onPress={() => {
+                    const result = cart.addItem(product, product.moq);
+                    if (result.ok) saved.remove(product.id);
+                    showToast(
+                      result.ok ? `Moved ${product.name} to your cart.` : result.message ?? 'Could not add this product to the cart.',
+                      result.ok ? 'success' : 'error',
+                    );
+                  }}
+                  style={{ marginTop: spacing.sm, alignSelf: 'flex-start' }}
+                />
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Remove ${product.name} from saved items`}
+                hitSlop={8}
+                onPress={() => {
+                  saved.remove(product.id);
+                  showToast('Removed from saved items.', 'info');
+                }}
+                style={{ padding: 2, marginLeft: spacing.xs }}
+              >
+                <Ionicons name="close" size={18} color={colors.grey} />
+              </Pressable>
+            </View>
+          </Card>
+        );
+      })}
+    </View>
   );
 }
 

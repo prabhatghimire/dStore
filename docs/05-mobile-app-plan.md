@@ -34,7 +34,7 @@ Each tab has its own stack so the order detail, product detail and checkout scre
 | 5 | Home | Store notice banner, search box, category tiles, featured product list, low-stock/credit hints |
 | 6 | Category / Search | Product list with category chips; product card: image/placeholder, name, brand, unit, price, stock state, Add button |
 | 7 | Product detail | Image, name, brand, unit, MOQ, price, description, quantity stepper (min = MOQ), Add to cart |
-| 8 | Cart | Line items (qty stepper, remove), subtotal, delivery charge estimate, credit-limit warning for CREDIT, Checkout button |
+| 8 | Cart | Line items (qty stepper, remove), subtotal, delivery charge estimate, credit-limit warning for CREDIT, Checkout button, saved-for-later list with move-to-cart |
 | 9 | Checkout | Payment method selector (COD always; Credit khata only when limit available, shows remaining limit), requested delivery date (chips: Today / Tomorrow / pick), notes, totals, Place order |
 | 10 | Order placed | Success state with order number and buttons: View order, Continue shopping |
 | 11 | Orders | List with status badges and filter chips; pull to refresh |
