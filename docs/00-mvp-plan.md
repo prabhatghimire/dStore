@@ -4,7 +4,7 @@
 
 ## 1. What the client chose
 
-The client chose the **cheapest route that replaces Maha Sasto now**: build the ordering platform as a custom three-part project — **backend API + admin web panel + React Native app** — covering the store-replacement features only. Everything else (credit rules, schemes, delivery app, online payments, accounting, IRD/VAT) is added later, phase by phase, as the business sees value.
+The client chose the **cheapest route that replaces Maha Sasto now**: build the ordering platform as a custom four-part project — **backend API + admin web panel + React Native app + retailer web app** — covering the store-replacement features only. Everything else (credit rules, schemes, delivery app, online payments, accounting, IRD/VAT) is added later, phase by phase, as the business sees value.
 
 This deliberately drops the ERPNext/ERP-first route. The MVP does one thing well: a retailer can see the catalogue on their phone and place an order that the office handles end to end without re-entering it.
 
@@ -15,6 +15,7 @@ This deliberately drops the ERPNext/ERP-first route. The MVP does one thing well
 | Area | What is delivered |
 | --- | --- |
 | **Retailer app** (React Native, Android + iOS) | Account request + phone OTP login, home with categories and featured products, catalogue search, product detail, cart, checkout (COD or credit khata, delivery date request, notes), order list and status timeline, account screen with khata balance and statement |
+| **Retailer web app** (Next.js) | Browser version of the retailer flows for counter PCs and tablets: sign in with OTP, catalogue search, product detail, cart, checkout, orders and timeline, khata statement, account editing — against the same API |
 | **Admin panel** (Next.js) | Email/password login, dashboard KPIs, order queue with status actions, product and category management, stock adjustments, retailer onboarding and approval, credit limit setting, khata ledger, record payment |
 | **Backend** (NestJS + PostgreSQL) | All APIs behind role-based access, validation, stock and balance rules, Prisma schema and migrations, realistic seed data, API reference, automated end-to-end tests |
 | **Operations basics** | Environment and secrets setup, local dev scripts, staging + production deployment notes, backups, seed demo accounts |
@@ -62,6 +63,8 @@ The MVP also fits inside the 100-day / NPR 8,00,000 envelope discussed for the c
 | **Total** | | **70** |
 
 **Indicative price:** 70 × NPR 8,000 = **NPR 5,60,000** (exclusive of VAT). Duration: **11 weeks**.
+
+The retailer web app is an optional add-on quoted separately: **20 days · NPR 1,60,000 fixed** (`docs/08-retailer-web-app-proposal.md`), so it is not part of the 70-day MVP total above.
 
 Commercial terms stay as in Proposal v1.0: 40% advance, 30% on UAT, 30% on go-live; 60-day warranty; change requests at NPR 8,000/day; AMC NPR 30,000/month or 15%/year after warranty.
 

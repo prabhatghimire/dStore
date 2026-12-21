@@ -2,6 +2,8 @@
 
 **Status:** Phase 1 contract. Live OpenAPI is served at `/api/docs` (Swagger UI) when `NODE_ENV !== production`.
 
+The retailer mobile app (`apps/mobile`) and the retailer web app (`apps/web`) are both clients of the same `/me/*` endpoints; there is no web-specific API.
+
 All responses are JSON. Errors use the Nest shape `{ "statusCode": 400, "message": "…" | ["…"], "error": "Bad Request" }`. Authenticated routes expect `Authorization: Bearer <token>`.
 
 ## 1. Auth

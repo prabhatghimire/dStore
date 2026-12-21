@@ -6,9 +6,9 @@
 
 ```
 ┌──────────────────────┐        ┌──────────────────────┐
-│  Retailer app        │        │  Admin panel         │
-│  React Native (Expo) │        │  Next.js (App Router)│
-│  Android + iOS       │        │  Tailwind CSS        │
+│  Retailer app + web  │        │  Admin panel         │
+│  RN · Next.js        │        │  Next.js (App Router)│
+│  Android · iOS · web │        │  Tailwind CSS        │
 └──────────┬───────────┘        └──────────┬───────────┘
            │ HTTPS / REST (JSON)           │ HTTPS / REST (JSON)
            └──────────────┬────────────────┘
@@ -29,13 +29,14 @@
         push (Expo), SMS gateway, eSewa/Khalti, IRD CBMS
 ```
 
-One API serves both clients. All business rules live in the API; the admin panel and the app are renderers. This is the single most important design rule: it is what keeps the app and the web panel from disagreeing about stock or balances.
+One API serves all three clients (retailer mobile app, retailer web app, admin panel). All business rules live in the API; the clients are renderers. This is the single most important design rule: it is what keeps the app and the web panel from disagreeing about stock or balances.
 
 ## 2. Stack decisions
 
 | Layer | Choice | Why |
 | --- | --- | --- |
 | Mobile | React Native with Expo, TypeScript | One codebase for Android and iOS; matches the proposal; OTA-friendly |
+| Retailer web | Next.js App Router, Tailwind CSS, TypeScript | Same retailer flows for counter PCs and tablets; shares the API contract and UI rules with the mobile app |
 | Admin web | Next.js App Router, Tailwind CSS, TypeScript | Fast to build tables and forms; server components for the shell, client components for interactive tables |
 | API | NestJS 11 (Express adapter), TypeScript | Modules map one-to-one to the checklist; DI makes testing and guards predictable |
 | ORM | Prisma 6 | Typed schema, migrations, readable seed script |
@@ -104,9 +105,9 @@ Note on COD accounting (D-15): COD uses the same khata ledger as credit sales. B
 
 | Environment | Purpose | Data | API URL pattern |
 | --- | --- | --- | --- |
-| Local | Developer machines | Seeded demo data | `http://localhost:4000/api/v1` |
-| Staging | Weekly demos, UAT | Copy of catalogue, anonymised retailers | `https://staging-api.<domain>` / `https://staging-admin.<domain>` |
-| Production | Live | Real | `https://api.<domain>` / `https://admin.<domain>` |
+| Local | Developer machines | Seeded demo data | API `http://localhost:4000/api/v1` · shop web `http://localhost:3001` |
+| Staging | Weekly demos, UAT | Copy of catalogue, anonymised retailers | `https://staging-api.<domain>` / `https://staging-admin.<domain>` / `https://staging-shop.<domain>` |
+| Production | Live | Real | `https://api.<domain>` / `https://admin.<domain>` / `https://shop.<domain>` |
 
 Hosting target: client-owned cloud account, Docker images for API and admin, managed PostgreSQL, object storage for product images (later phase), CDN for the admin. Expo EAS builds for the app.
 

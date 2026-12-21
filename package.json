@@ -6,11 +6,17 @@
   "scripts": {
     "dev:api": "pnpm --filter @dstore/api start:dev",
     "dev:admin": "pnpm --filter @dstore/admin dev",
+    "dev:web": "pnpm --filter @dstore/web dev",
     "dev:mobile": "pnpm --filter @dstore/mobile start",
     "build:api": "pnpm --filter @dstore/api build",
     "build:admin": "pnpm --filter @dstore/admin build",
+    "build:web": "pnpm --filter @dstore/web build",
     "typecheck:mobile": "pnpm --filter @dstore/mobile typecheck",
+    "typecheck:web": "pnpm --filter @dstore/web typecheck",
     "test:api": "pnpm --filter @dstore/api test",
+    "test:admin": "pnpm --filter @dstore/admin test",
+    "test:web": "pnpm --filter @dstore/web test",
+    "test:mobile": "pnpm --filter @dstore/mobile test",
     "db:migrate": "pnpm --filter @dstore/api prisma:migrate",
     "db:seed": "pnpm --filter @dstore/api prisma:seed"
   },

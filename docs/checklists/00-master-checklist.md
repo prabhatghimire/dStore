@@ -56,6 +56,17 @@ Tick items in the same commit as the work. A phase is done only when all its gat
 - [x] Mobile typecheck passes (`pnpm --filter @dstore/mobile typecheck`)
 - [ ] Full flow verified on device/emulator against staging API
 
+## Gate 4b — Retailer Web App
+
+- [x] Next.js scaffold with shared design tokens and API client
+- [x] Sign in, OTP, request account, pending/suspended/offline gates
+- [x] Home, catalog, product detail, cart, checkout
+- [x] Orders list, order detail, order placed
+- [x] Khata statement and account editing
+- [x] Web typecheck, tests and production build pass
+- [ ] Full flow verified in a browser against staging API
+- [ ] 360×640 layout checked before release
+
 ## Gate 5 — UAT and launch
 
 - [ ] Client UAT walkthrough against acceptance criteria in docs/00-mvp-plan.md §6

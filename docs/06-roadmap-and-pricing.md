@@ -67,6 +67,7 @@ Prices from the proposal for replacing Swastik. Recommended path when the client
 | LC and import costing | 6 d · NPR 48,000 |
 | Extra training session (half day) | NPR 5,000 |
 | Additional product data entry | NPR 15–25 per SKU |
+| Retailer web app (Phase 1 feature parity) | 20 d · NPR 1,60,000 fixed; optional support NPR 12,000/month |
 | Change requests | NPR 8,000 per development day |
 | AMC after 60-day warranty | NPR 30,000/month or 15%/year |
 | Cloud hosting, SMS, domain, store accounts, payment gateway fees, IRD-related services | At actuals, in client's accounts |

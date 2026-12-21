@@ -786,7 +786,7 @@ export const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputPro
             className={cx(
               'input min-h-[96px] resize-y leading-5',
               leftIcon && 'pl-10',
-              right && 'pr-10',
+              right ? 'pr-10' : undefined,
               error && 'input-error',
               inputClassName,
             )}
@@ -802,7 +802,7 @@ export const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputPro
             className={cx(
               'input',
               leftIcon && 'pl-10',
-              right && 'pr-10',
+              right ? 'pr-10' : undefined,
               error && 'input-error',
               inputClassName,
             )}

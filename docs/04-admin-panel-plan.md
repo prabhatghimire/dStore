@@ -2,6 +2,8 @@
 
 **App:** `apps/admin` · **Stack:** Next.js App Router, TypeScript, Tailwind CSS
 
+**Related:** the retailer web app (`apps/web`, `docs/08`) reuses this shell and layout language for the shop side. It is a separate client with its own navigation and auth gates.
+
 The admin panel is where the wholesaler's office runs the day. It has to be fast on a counter PC, readable at a glance, and safe against accidental double-clicks on orders.
 
 ## 1. Information architecture

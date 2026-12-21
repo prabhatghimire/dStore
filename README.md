@@ -1,12 +1,13 @@
 # dStore Platform — Store MVP
 
-B2B supply and distribution platform for a Nepali FMCG wholesaler. This repository starts with the **Store MVP**: a Maha Sasto–style ordering experience built as three apps around one API, with the remaining modules (credit rules, delivery, schemes, accounting) added phase by phase.
+B2B supply and distribution platform for a Nepali FMCG wholesaler. This repository starts with the **Store MVP**: a Maha Sasto–style ordering experience built as four apps around one API, with the remaining modules (credit rules, delivery, schemes, accounting) added phase by phase.
 
 | App | Stack | Path | Purpose |
 | --- | --- | --- | --- |
 | API | NestJS + Prisma + PostgreSQL | `apps/api` | Auth, catalog, orders, stock, khata ledger, payments, dashboard |
 | Admin panel | Next.js (App Router) + Tailwind | `apps/admin` | Product/category management, order queue, retailer approvals, khata & payments |
 | Retailer app | React Native (Expo) + TypeScript | `apps/mobile` | Android + iOS shop app: catalog, cart, checkout, orders, khata |
+| Retailer web app | Next.js (App Router) + Tailwind | `apps/web` | Browser version of the shop app for desktop counters and tablets |
 
 ## Quick start
 
@@ -15,14 +16,16 @@ pnpm install
 cp apps/api/.env.example apps/api/.env            # DATABASE_URL, JWT_SECRET (+ Postgres role/db created first)
 cp apps/admin/.env.example apps/admin/.env.local  # NEXT_PUBLIC_API_URL
 cp apps/mobile/.env.example apps/mobile/.env      # EXPO_PUBLIC_API_URL (use LAN IP or 10.0.2.2 on Android emulator)
+cp apps/web/.env.example apps/web/.env.local     # optional: NEXT_PUBLIC_API_URL (defaults to localhost:4000)
 pnpm db:migrate                                    # applies migrations to dstore_dev
 pnpm db:seed                                       # admin user + demo catalog, retailers, orders
 pnpm dev:api                                       # http://localhost:4000/api/v1  (docs: /api/docs)
 pnpm dev:admin                                     # http://localhost:3000
+pnpm dev:web                                       # http://localhost:3001
 pnpm dev:mobile                                    # Expo — press a (Android) / i (iOS)
 ```
 
-Run the API and admin in separate terminals alongside the mobile dev server. The local database role and databases (`dstore` / `dstore_dev` / `dstore_test`) are described in [`docs/checklists/01-setup-and-repo.md`](docs/checklists/01-setup-and-repo.md).
+Run the API and each client in separate terminals. The full run and test guide is [`docs/09-run-and-test-guide.md`](docs/09-run-and-test-guide.md). The local database role and databases (`dstore` / `dstore_dev` / `dstore_test`) are described in [`docs/checklists/01-setup-and-repo.md`](docs/checklists/01-setup-and-repo.md).
 
 Seeded logins:
 
@@ -44,6 +47,8 @@ Everything is in [`docs/`](docs/):
 - [`docs/05-mobile-app-plan.md`](docs/05-mobile-app-plan.md) — screens, flows and UX rules
 - [`docs/06-roadmap-and-pricing.md`](docs/06-roadmap-and-pricing.md) — phase 2/3 and later modules with day estimates
 - [`docs/07-decisions-log.md`](docs/07-decisions-log.md) — decisions taken and why
+- [`docs/08-retailer-web-app-proposal.md`](docs/08-retailer-web-app-proposal.md) — retailer web app add-on proposal and pricing
+- [`docs/09-run-and-test-guide.md`](docs/09-run-and-test-guide.md) — how to run and test every app locally
 - [`docs/checklists/`](docs/checklists/) — master checklist plus per-workstream build, QA, release and handover checklists
 - [`docs/word/`](docs/word/) — Word (`.docx`) exports of every doc and checklist, styled with the proposal template (regenerate: `pandoc <file>.md -f gfm --reference-doc=<proposal>.docx -o docs/word/<name>.docx`)
 

@@ -2,6 +2,8 @@
 
 **App:** `apps/mobile` · **Stack:** React Native (Expo), TypeScript · **Platforms:** Android and iOS
 
+**Web counterpart:** the same shop flows ship as a Next.js retailer web app in `apps/web` (`docs/08`). Copy and behaviour stay aligned between the two clients.
+
 The app replaces what a shopkeeper does on the Maha Sasto app: open the phone, see the catalogue with prices, fill a basket, send the order, and know what they owe. It must stay usable on a mid-range Android phone on a 3G connection.
 
 ## 1. Navigation map
