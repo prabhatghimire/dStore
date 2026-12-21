@@ -25,10 +25,11 @@ export class OrdersController {
   listMine(
     @CurrentUser() user: AuthUser,
     @Query('status') status?: string,
+    @Query('search') search?: string,
     @Query('take') take?: string,
     @Query('skip') skip?: string,
   ) {
-    return this.orders.listForRetailer(requireRetailerId(user.retailerId), { status, take, skip });
+    return this.orders.listForRetailer(requireRetailerId(user.retailerId), { status, search, take, skip });
   }
 
   @Roles(Role.RETAILER)

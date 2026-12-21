@@ -334,6 +334,7 @@ export interface CreateOrderPayload {
 
 export interface OrdersQuery {
   status?: OrderStatus | 'ALL';
+  search?: string;
   take?: number;
   skip?: number;
 }
@@ -346,6 +347,7 @@ export function createOrder(payload: CreateOrderPayload): Promise<Order> {
 export function listOrders(query: OrdersQuery = {}): Promise<OrderListResponse> {
   return api.get<OrderListResponse>('/me/orders', {
     status: query.status && query.status !== 'ALL' ? query.status : undefined,
+    search: query.search?.trim() || undefined,
     take: query.take,
     skip: query.skip,
   });

@@ -26,7 +26,7 @@ Retailer token claims: `{ sub: userId, role: "RETAILER", retailerId }`. Admin cl
 | GET | `/me/profile` | Profile: shop, owner, phone, address, area, PAN/VAT, credit limit, outstanding, stats (orders, delivered, open, total sales); `availableCredit` here is `creditLimit − outstanding` only — use `GET /me/khata` for the limit available to new credit orders |
 | PATCH | `/me/profile` | Update `shopName`, `address`, `area` only |
 | GET | `/me/khata?take=&skip=` | `{ balance, creditLimit, pendingCredit, availableCredit, entries[], total }` — `availableCredit = creditLimit − balance − pendingCredit`; `pendingCredit` is the total of this shop's `PLACED`, `ON_HOLD` and `APPROVED` credit orders (not yet debited, D-16) |
-| GET | `/me/orders?status=&take=&skip=` | Own orders, newest first, summary + items; returns `{ items, total, counts }` where `counts` has `ALL` plus one count per status (computed before the status filter) |
+| GET | `/me/orders?status=&search=&take=&skip=` | Own orders, newest first, summary + items; `search` matches the order number (case-insensitive). Returns `{ items, total, counts }` where `counts` has `ALL` plus one count per status (computed before the status filter, after the search filter) |
 | GET | `/me/orders/:id` | Own order with items, events (status timeline) and delivery/COD fields (`dispatchedAt`, `deliveredAt`, `codCollectedAt`) |
 
 ## 3. Catalog (auth: any; admin writes)

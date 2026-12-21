@@ -495,6 +495,21 @@ describe('dStore API (e2e)', () => {
       expect(myList.body.counts.PLACED).toBe(1);
       expect(myList.body.counts.ALL).toBe(1);
 
+      const searched = await api()
+        .get(`${PREFIX}/me/orders`)
+        .query({ search: orderNo.toLowerCase() })
+        .set(bearer(r1.token))
+        .expect(200);
+      expect(searched.body.items.map((o: { id: string }) => o.id)).toEqual([orderId]);
+      expect(searched.body.counts.ALL).toBe(1);
+
+      const noMatch = await api()
+        .get(`${PREFIX}/me/orders`)
+        .query({ search: 'DS-NO-SUCH-ORDER' })
+        .set(bearer(r1.token))
+        .expect(200);
+      expect(noMatch.body.items).toHaveLength(0);
+
       const adminDetail = await api().get(`${PREFIX}/admin/orders/${orderId}`).set(bearer(adminToken)).expect(200);
       expect(adminDetail.body.retailer.phone).toBe(r1.phone);
 

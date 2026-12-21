@@ -15,7 +15,7 @@ Not signed in
 
 Signed in (retailer, APPROVED) — bottom tabs (in tab-bar order)
   Home        Categories, featured products, search entry, store notice
-  Orders      My orders (filter chips, buy again) → Order detail + status timeline
+  Orders      My orders (search, filter chips, buy again) → Order detail + status timeline
   Cart        (tab badge with item count) → Checkout → Order placed
   Khata       Balance, credit limit, pending credit, statement, payments received
   Account     Shop profile, edit address/area, order stats, sign out

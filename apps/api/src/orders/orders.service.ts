@@ -190,14 +190,18 @@ export class OrdersService {
 
   async listForRetailer(
     retailerId: string,
-    query: { status?: string; take?: string; skip?: string },
+    query: { status?: string; search?: string; take?: string; skip?: string },
   ) {
     const take = toInt(query.take, 20, 100) || 20;
     const skip = toInt(query.skip, 0, 1_000_000);
     const status = ALL_STATUSES.includes(query.status as OrderStatus)
       ? (query.status as OrderStatus)
       : undefined;
-    const where: Prisma.OrderWhereInput = { retailerId, ...(status ? { status } : {}) };
+    const baseWhere: Prisma.OrderWhereInput = { retailerId };
+    if (query.search && query.search.trim()) {
+      baseWhere.orderNo = { contains: query.search.trim(), mode: 'insensitive' };
+    }
+    const where: Prisma.OrderWhereInput = { ...baseWhere, ...(status ? { status } : {}) };
 
     const [orders, total, grouped] = await this.prisma.$transaction([
       this.prisma.order.findMany({
@@ -210,7 +214,7 @@ export class OrdersService {
       this.prisma.order.count({ where }),
       this.prisma.order.groupBy({
         by: ['status'],
-        where: { retailerId },
+        where: baseWhere,
         orderBy: { status: 'asc' },
         _count: { _all: true },
       }),

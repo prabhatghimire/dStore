@@ -5,9 +5,10 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { OrderStatusBadge, PaymentMethodBadge } from '@/components/StatusBadge';
 import { Icon } from '@/components/icons';
-import { Button, EmptyState, ErrorState, LoadingState } from '@/components/ui';
+import { Button, EmptyState, ErrorState, Input, LoadingState } from '@/components/ui';
 import { useReorder } from '@/hooks/useReorder';
 import { errorMessage, listOrders } from '@/lib/api';
+import { useDebounced } from '@/lib/hooks';
 import { formatDate, formatNpr } from '@/lib/format';
 import { ORDER_FILTERS, orderSummaryLine, type OrderFilterKey } from '@/lib/orders';
 import type { Order, OrderCounts } from '@/lib/types';
@@ -27,6 +28,8 @@ const FILTER_EMPTY_COPY: Record<OrderFilterKey, { title: string; message: string
 export default function OrdersPage() {
   const router = useRouter();
   const [filter, setFilter] = useState<OrderFilterKey>('ALL');
+  const [searchInput, setSearchInput] = useState('');
+  const search = useDebounced(searchInput.trim(), 350);
   const [orders, setOrders] = useState<Order[]>([]);
   const [counts, setCounts] = useState<OrderCounts | null>(null);
   const [total, setTotal] = useState(0);
@@ -41,7 +44,7 @@ export default function OrdersPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await listOrders({ status: f, take: PAGE_SIZE, skip: 0 });
+      const res = await listOrders({ status: f, search: search || undefined, take: PAGE_SIZE, skip: 0 });
       if (id !== seq.current) return;
       setOrders(res.items);
       setCounts(res.counts);
@@ -55,7 +58,7 @@ export default function OrdersPage() {
     } finally {
       if (id === seq.current) setLoading(false);
     }
-  }, []);
+  }, [search]);
 
   useEffect(() => {
     void loadFirst(filter);
@@ -67,7 +70,7 @@ export default function OrdersPage() {
     setLoadingMore(true);
     setError(null);
     try {
-      const res = await listOrders({ status: filter, take: PAGE_SIZE, skip: orders.length });
+      const res = await listOrders({ status: filter, search: search || undefined, take: PAGE_SIZE, skip: orders.length });
       if (id !== seq.current) return;
       setOrders((prev) => {
         const seen = new Set(prev.map((o) => o.id));
@@ -102,7 +105,29 @@ export default function OrdersPage() {
         </button>
       </div>
 
-      <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
+      <div className="mt-4 max-w-md">
+        <Input
+          leftIcon="search"
+          placeholder="Search by order number"
+          aria-label="Search orders by order number"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          right={
+            searchInput.length > 0 ? (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => setSearchInput('')}
+                className="rounded p-1 text-slate-400 hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+              >
+                <Icon name="closeCircle" className="h-5 w-5" />
+              </button>
+            ) : undefined
+          }
+        />
+      </div>
+
+      <div className="mt-3 flex gap-2 overflow-x-auto pb-2">
         {ORDER_FILTERS.map((f) => {
           const active = f.key === filter;
           const count = counts?.[f.key as keyof OrderCounts] ?? 0;
@@ -143,13 +168,23 @@ export default function OrdersPage() {
             }}
           />
         ) : orders.length === 0 ? (
-          <EmptyState
-            icon="receipt"
-            title={FILTER_EMPTY_COPY[filter].title}
-            message={FILTER_EMPTY_COPY[filter].message}
-            actionLabel={filter === 'ALL' ? 'Browse products' : undefined}
-            onAction={filter === 'ALL' ? () => router.push('/catalog') : undefined}
-          />
+          search ? (
+            <EmptyState
+              icon="search"
+              title="No matching orders"
+              message={`No orders match “${search}”. Try a different order number.`}
+              actionLabel="Clear search"
+              onAction={() => setSearchInput('')}
+            />
+          ) : (
+            <EmptyState
+              icon="receipt"
+              title={FILTER_EMPTY_COPY[filter].title}
+              message={FILTER_EMPTY_COPY[filter].message}
+              actionLabel={filter === 'ALL' ? 'Browse products' : undefined}
+              onAction={filter === 'ALL' ? () => router.push('/catalog') : undefined}
+            />
+          )
         ) : (
           <>
             {error && (

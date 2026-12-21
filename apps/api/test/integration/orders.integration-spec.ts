@@ -523,4 +523,28 @@ describe('Orders + khata services against PostgreSQL (integration)', () => {
       expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe('DISPATCHED');
     });
   });
+
+  describe('retailer order search', () => {
+    it('matches order numbers within the shop only, case-insensitively', async () => {
+      const mine = await place(r3, { items: [{ productId: productA.id, qty: 4 }] });
+      const theirs = await place(r2, { items: [{ productId: productA.id, qty: 4 }] });
+
+      const exact = await svc.orders.listForRetailer(r3.retailer.id, { search: mine.orderNo });
+      expect(exact.items.map((o) => o.id)).toEqual([mine.id]);
+      expect(exact.counts.ALL).toBe(1);
+
+      const lower = await svc.orders.listForRetailer(r3.retailer.id, { search: mine.orderNo.toLowerCase() });
+      expect(lower.items.map((o) => o.id)).toContain(mine.id);
+
+      const partial = await svc.orders.listForRetailer(r3.retailer.id, { search: mine.orderNo.slice(-4) });
+      expect(partial.items.every((o) => o.id !== theirs.id)).toBe(true);
+    });
+
+    it('returns an empty page when nothing matches', async () => {
+      const res = await svc.orders.listForRetailer(r3.retailer.id, { search: 'DS-NO-SUCH-ORDER' });
+      expect(res.items).toEqual([]);
+      expect(res.total).toBe(0);
+      expect(res.counts.ALL).toBe(0);
+    });
+  });
 });

@@ -6,7 +6,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { errorMessage } from '../api/client';
 import { listOrders } from '../api/orders';
 import { OrderStatusBadge, PaymentMethodBadge } from '../components/StatusBadge';
-import { Button, Card, EmptyState, ErrorState, LoadingState, Screen, ScreenTitle } from '../components/ui';
+import { Button, Card, EmptyState, ErrorState, Input, LoadingState, Screen, ScreenTitle } from '../components/ui';
 import { formatDate, formatNpr } from '../lib/format';
 import { useReorder } from '../hooks/useReorder';
 import { ORDER_FILTERS, OrderFilterKey, orderSummaryLine } from '../lib/orders';
@@ -54,6 +54,8 @@ export function OrdersScreen({ navigation }: Props) {
   const requestSeq = useRef(0);
   const filterRef = useRef(filter);
   filterRef.current = filter;
+  const [searchInput, setSearchInput] = useState('');
+  const searchRef = useRef('');
 
   const load = useCallback(async (mode: 'initial' | 'refresh' | 'more' | 'filter' | 'silent', requestedFilter?: OrderFilterKey) => {
     const activeFilter = requestedFilter ?? filterRef.current;
@@ -66,7 +68,7 @@ export function OrdersScreen({ navigation }: Props) {
     if (mode === 'more') setLoadingMore(true);
     try {
       const skip = mode === 'more' ? orders.length : 0;
-      const res = await listOrders({ status: activeFilter, take: PAGE_SIZE, skip });
+      const res = await listOrders({ status: activeFilter, search: searchRef.current || undefined, take: PAGE_SIZE, skip });
       if (seq !== requestSeq.current) return;
       setCounts(res.counts);
       setTotal(res.total);
@@ -104,6 +106,17 @@ export function OrdersScreen({ navigation }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Debounce the order-number search before reloading the first page.
+  useEffect(() => {
+    const term = searchInput.trim();
+    if (term === searchRef.current) return;
+    const timer = setTimeout(() => {
+      searchRef.current = term;
+      void load('filter', filterRef.current);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [searchInput, load]);
+
   // Quietly pick up new orders/status changes when the tab regains focus.
   useFocusEffect(
     useCallback(() => {
@@ -133,6 +146,30 @@ export function OrdersScreen({ navigation }: Props) {
     // contentStyle={{ paddingTop: spacing.xl }}
     >
       <ScreenTitle title="My orders" subtitle="Track what you ordered and where it is now" />
+
+      <Input
+        leftIcon="search-outline"
+        placeholder="Search by order number"
+        value={searchInput}
+        onChangeText={setSearchInput}
+        autoCapitalize="characters"
+        autoCorrect={false}
+        returnKeyType="search"
+        containerStyle={{ marginTop: spacing.md }}
+        right={
+          searchInput.length > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+              onPress={() => setSearchInput('')}
+              hitSlop={10}
+              style={{ padding: 4 }}
+            >
+              <Ionicons name="close-circle" size={20} color={colors.grey} />
+            </Pressable>
+          ) : undefined
+        }
+      />
 
       <ScrollView
         horizontal
@@ -168,13 +205,23 @@ export function OrdersScreen({ navigation }: Props) {
       ) : error && orders.length === 0 ? (
         <ErrorState message={error} onRetry={retry} />
       ) : orders.length === 0 ? (
-        <EmptyState
-          icon="receipt-outline"
-          title={FILTER_EMPTY_COPY[filter].title}
-          message={FILTER_EMPTY_COPY[filter].message}
-          actionLabel={filter === 'ALL' ? 'Browse products' : undefined}
-          onAction={filter === 'ALL' ? goToCatalog : undefined}
-        />
+        searchInput.trim() ? (
+          <EmptyState
+            icon="search-outline"
+            title="No matching orders"
+            message={`No orders match “${searchInput.trim()}”. Try a different order number.`}
+            actionLabel="Clear search"
+            onAction={() => setSearchInput('')}
+          />
+        ) : (
+          <EmptyState
+            icon="receipt-outline"
+            title={FILTER_EMPTY_COPY[filter].title}
+            message={FILTER_EMPTY_COPY[filter].message}
+            actionLabel={filter === 'ALL' ? 'Browse products' : undefined}
+            onAction={filter === 'ALL' ? goToCatalog : undefined}
+          />
+        )
       ) : (
         <>
           {error ? (

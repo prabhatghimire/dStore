@@ -34,6 +34,7 @@
 ## Orders, khata and account
 
 - [x] Orders list with status badges, filter chips with counts, pagination, empty states
+- [x] Order search by order number (debounced, clearable, empty state)
 - [x] Order detail: items, totals, delivery info, status timeline, payment hint, office-contact card
 - [x] Reorder from order detail and Buy again from the orders list (stock/MOQ clamped, unavailable items skipped)
 - [x] Khata: balance card, credit available bar, payments received, statement with running balance and load-more
