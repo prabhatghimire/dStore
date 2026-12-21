@@ -5,10 +5,13 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { OrderStatusBadge, PaymentMethodBadge } from '@/components/StatusBadge';
 import { Icon } from '@/components/icons';
+import { useToast } from '@/components/Toast';
 import { Button, EmptyState, ErrorState, Input, LoadingState } from '@/components/ui';
 import { useReorder } from '@/hooks/useReorder';
 import { errorMessage, listOrders } from '@/lib/api';
+import { ordersToCsv } from '@/lib/csv';
 import { useDebounced } from '@/lib/hooks';
+import { toYmd } from '@/lib/format';
 import { formatDate, formatNpr } from '@/lib/format';
 import { ORDER_FILTERS, orderSummaryLine, type OrderFilterKey } from '@/lib/orders';
 import type { Order, OrderCounts } from '@/lib/types';
@@ -36,6 +39,8 @@ export default function OrdersPage() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const { toast } = useToast();
   const { reorder, reorderingId } = useReorder();
   const seq = useRef(0);
 
@@ -85,6 +90,32 @@ export default function OrdersPage() {
     }
   };
 
+  const handleExport = async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      const res = await listOrders({ status: filter, search: search || undefined, take: 100, skip: 0 });
+      if (res.items.length === 0) {
+        toast('No orders to export.', 'info');
+        return;
+      }
+      const blob = new Blob([ordersToCsv(res.items)], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `dstore-orders-${toYmd(new Date())}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      toast(`Exported ${res.items.length} ${res.items.length === 1 ? 'order' : 'orders'}.`, 'success');
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -92,17 +123,30 @@ export default function OrdersPage() {
           <h1 className="text-[22px] font-bold leading-7 text-ink">My orders</h1>
           <p className="mt-0.5 text-xs text-muted">Track what you ordered and where it is now</p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            void loadFirst(filter);
-          }}
-          disabled={loading}
-          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-60"
-        >
-          <Icon name="refresh" className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              void handleExport();
+            }}
+            disabled={exporting || loading}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-60"
+          >
+            <Icon name="document" className="h-4 w-4" />
+            {exporting ? 'Exporting…' : 'Export CSV'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              void loadFirst(filter);
+            }}
+            disabled={loading}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-60"
+          >
+            <Icon name="refresh" className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+            Refresh
+          </button>
+        </div>
       </div>
 
       <div className="mt-4 max-w-md">

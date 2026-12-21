@@ -35,6 +35,7 @@
 
 - [x] Orders list with status badges, filter chips with counts, pagination, empty states
 - [x] Order search by order number (debounced, clearable, empty state)
+- [x] Orders CSV export for the current filter/search (quoted cells, dated filename)
 - [x] Order detail: items, totals, delivery info, status timeline, payment hint, office-contact card
 - [x] Reorder from order detail and Buy again from the orders list (stock/MOQ clamped, unavailable items skipped)
 - [x] Khata: balance card, credit available bar, payments received, statement with running balance and load-more
