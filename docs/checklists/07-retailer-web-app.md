@@ -41,6 +41,7 @@
 - [x] Reorder from order detail and Buy again from the orders list (stock/MOQ clamped, unavailable items skipped)
 - [x] Khata: balance card, credit available bar, payments received, statement with running balance and load-more
 - [x] Account: shop info, activity stats, editable shop name/area/address, session card, help notice
+- [x] Office phone setting drives `tel:` links in Call office actions (falls back to a notice when blank)
 
 ## Quality
 

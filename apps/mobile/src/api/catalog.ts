@@ -39,4 +39,5 @@ export const DEFAULT_SETTINGS: Settings = {
   freeDeliveryAbove: 5000,
   minOrderValue: 1000,
   storeNotice: '',
+  officePhone: '',
 };

@@ -6,6 +6,7 @@ export const SETTING_DEFAULTS: Record<string, string> = {
   free_delivery_above: '5000',
   min_order_value: '1000',
   store_notice: '',
+  office_phone: '',
 };
 
 @Injectable()
@@ -30,6 +31,7 @@ export class SettingsService {
       freeDeliveryAbove: toNum('free_delivery_above'),
       minOrderValue: toNum('min_order_value'),
       storeNotice: raw.store_notice ?? '',
+      officePhone: raw.office_phone ?? '',
     };
   }
 
@@ -38,12 +40,14 @@ export class SettingsService {
     freeDeliveryAbove?: number;
     minOrderValue?: number;
     storeNotice?: string;
+    officePhone?: string;
   }) {
     const updates: [string, string | undefined][] = [
       ['delivery_charge', dto.deliveryCharge !== undefined ? String(dto.deliveryCharge) : undefined],
       ['free_delivery_above', dto.freeDeliveryAbove !== undefined ? String(dto.freeDeliveryAbove) : undefined],
       ['min_order_value', dto.minOrderValue !== undefined ? String(dto.minOrderValue) : undefined],
       ['store_notice', dto.storeNotice !== undefined ? dto.storeNotice.trim() : undefined],
+      ['office_phone', dto.officePhone !== undefined ? dto.officePhone.trim() : undefined],
     ];
     const changed = updates.filter(([, v]) => v !== undefined) as [string, string][];
     if (changed.length === 0) {

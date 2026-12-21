@@ -21,6 +21,7 @@ interface FormState {
   freeDeliveryAbove: string;
   minOrderValue: string;
   storeNotice: string;
+  officePhone: string;
 }
 
 function toForm(s: Settings): FormState {
@@ -29,6 +30,7 @@ function toForm(s: Settings): FormState {
     freeDeliveryAbove: String(s.freeDeliveryAbove),
     minOrderValue: String(s.minOrderValue),
     storeNotice: s.storeNotice ?? '',
+    officePhone: s.officePhone ?? '',
   };
 }
 
@@ -47,6 +49,12 @@ function validate(form: FormState): string | null {
   }
   if (form.storeNotice.length > 300) {
     return 'Store notice must be 300 characters or fewer.';
+  }
+  if (form.officePhone.trim().length > 20) {
+    return 'Office phone must be 20 characters or fewer.';
+  }
+  if (form.officePhone.trim() && !/^[0-9+\-\s()]+$/.test(form.officePhone.trim())) {
+    return 'Office phone can only contain digits, spaces, +, -, ( and ).';
   }
   return null;
 }
@@ -78,6 +86,7 @@ export default function SettingsPage() {
     freeDeliveryAbove: '',
     minOrderValue: '',
     storeNotice: '',
+    officePhone: '',
   });
   const [dirty, setDirty] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -113,6 +122,7 @@ export default function SettingsPage() {
         freeDeliveryAbove: Number(form.freeDeliveryAbove),
         minOrderValue: Number(form.minOrderValue),
         storeNotice: form.storeNotice.trim(),
+        officePhone: form.officePhone.trim(),
       });
       setData(updated);
       setForm(toForm(updated));
@@ -138,7 +148,7 @@ export default function SettingsPage() {
       <>
         <PageHeader
           title="Settings"
-          subtitle="Delivery charge, free delivery threshold, minimum order value and store notice"
+          subtitle="Delivery charge, free delivery threshold, minimum order value, store notice and office phone"
         />
         <SettingsSkeleton />
       </>
@@ -150,7 +160,7 @@ export default function SettingsPage() {
       <>
         <PageHeader
           title="Settings"
-          subtitle="Delivery charge, free delivery threshold, minimum order value and store notice"
+          subtitle="Delivery charge, free delivery threshold, minimum order value, store notice and office phone"
         />
         <div className="card">
           <ErrorState message={error} onRetry={reload} />
@@ -173,7 +183,7 @@ export default function SettingsPage() {
     <>
       <PageHeader
         title="Settings"
-        subtitle="Delivery charge, free delivery threshold, minimum order value and store notice"
+        subtitle="Delivery charge, free delivery threshold, minimum order value, store notice and office phone"
       />
 
       <form onSubmit={onSubmit} noValidate>
@@ -229,6 +239,25 @@ export default function SettingsPage() {
                     value={form.minOrderValue}
                     onChange={(e) => set('minOrderValue', e.target.value)}
                     className="input num"
+                    disabled={saving}
+                  />
+                </Field>
+              </div>
+            </Card>
+
+            <Card title="Office contact" subtitle="Used by the Call office actions in the retailer app and web app">
+              <div className="space-y-3 px-4 py-4 sm:px-5">
+                <Field
+                  label="Office phone number"
+                  hint="Optional — leave blank and the apps will show a 'not configured' message instead of dialing."
+                >
+                  <input
+                    type="tel"
+                    value={form.officePhone}
+                    onChange={(e) => set('officePhone', e.target.value)}
+                    maxLength={20}
+                    className="input num"
+                    placeholder="e.g. 01-4444444 or +977 9800000000"
                     disabled={saving}
                   />
                 </Field>

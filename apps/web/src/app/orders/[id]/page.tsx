@@ -3,8 +3,8 @@
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { OrderStatusBadge, PaymentMethodBadge } from '@/components/StatusBadge';
+import { CallOfficeButton } from '@/components/CallOffice';
 import { Icon } from '@/components/icons';
-import { useToast } from '@/components/Toast';
 import { useReorder } from '@/hooks/useReorder';
 import { Button, Card, ErrorState, KeyValue, LoadingState, Notice } from '@/components/ui';
 import { errorMessage, getOrder, isApiError } from '@/lib/api';
@@ -49,7 +49,6 @@ export default function OrderDetailPage() {
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const orderId = String(params.id);
-  const { toast } = useToast();
   const { reorder, reorderingId } = useReorder();
 
   const [order, setOrder] = useState<Order | null>(null);
@@ -79,10 +78,6 @@ export default function OrderDetailPage() {
   useEffect(() => {
     void load();
   }, [load, reloadKey]);
-
-  const callOffice = () => {
-    toast('Phone number for the dStore office is not configured in the app yet.', 'info');
-  };
 
   if (loading && !order) return <LoadingState label="Loading order…" />;
 
@@ -306,9 +301,7 @@ export default function OrderDetailPage() {
                 </p>
               </div>
             </div>
-            <Button variant="secondary" size="sm" icon="call" className="mt-3" onClick={callOffice}>
-              Call office
-            </Button>
+            <CallOfficeButton className="mt-3" />
           </div>
         </Card>
       )}

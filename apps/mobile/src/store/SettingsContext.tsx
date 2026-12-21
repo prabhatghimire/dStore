@@ -25,6 +25,7 @@ function sanitize(value: unknown): Settings | null {
     freeDeliveryAbove: num(s.freeDeliveryAbove, DEFAULT_SETTINGS.freeDeliveryAbove),
     minOrderValue: num(s.minOrderValue, DEFAULT_SETTINGS.minOrderValue),
     storeNotice: typeof s.storeNotice === 'string' ? s.storeNotice : '',
+    officePhone: typeof s.officePhone === 'string' ? s.officePhone : '',
   };
 }
 

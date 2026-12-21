@@ -93,8 +93,8 @@ Side effects: `DISPATCHED` deducts stock, sets `dispatchedAt`, and posts a `CRED
 
 | Method | Path | Result |
 | --- | --- | --- |
-| GET | `/settings` | `{ deliveryCharge, freeDeliveryAbove, minOrderValue, storeNotice }` (any authenticated user) |
-| PATCH | `/settings` | Partial update of the same four fields (`deliveryCharge`, `freeDeliveryAbove`, `minOrderValue` ≥ 0, `storeNotice` ≤ 300 chars) |
+| GET | `/settings` | `{ deliveryCharge, freeDeliveryAbove, minOrderValue, storeNotice, officePhone }` (any authenticated user) |
+| PATCH | `/settings` | Partial update of the same fields (`deliveryCharge`, `freeDeliveryAbove`, `minOrderValue` ≥ 0, `storeNotice` ≤ 300 chars, `officePhone` ≤ 20 chars of digits/space/`+`/`-`/`(`/`)`) |
 | GET | `/admin/dashboard` | `{ kpis: { ordersToday, pendingOrders, activeRetailers, pendingApprovals, lowStockCount, totalOutstanding, monthSales, deliveredThisMonth }, recentOrders[], actionOrders[], lowStockProducts[], topProductsMonth[] }` — `actionOrders` are the oldest `PLACED` / `ON_HOLD` orders; `monthSales` counts `DISPATCHED` + `DELIVERED` orders created this month |
 
 ## 8. Health

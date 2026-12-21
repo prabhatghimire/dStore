@@ -80,6 +80,7 @@ export interface Settings {
   freeDeliveryAbove: number;
   minOrderValue: number;
   storeNotice: string;
+  officePhone: string;
 }
 
 export interface OrderItem {

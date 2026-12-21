@@ -23,6 +23,7 @@ describe('SettingsService against PostgreSQL (integration)', () => {
       freeDeliveryAbove: 5000,
       minOrderValue: 1000,
       storeNotice: '',
+      officePhone: '',
     });
     expect(await prisma.setting.count()).toBe(0);
   });
@@ -34,6 +35,7 @@ describe('SettingsService against PostgreSQL (integration)', () => {
       freeDeliveryAbove: 5000,
       minOrderValue: 1000,
       storeNotice: 'Dashain hours: 9am–6pm',
+      officePhone: '',
     });
 
     const rows = await prisma.setting.findMany({ orderBy: { key: 'asc' } });
@@ -53,6 +55,7 @@ describe('SettingsService against PostgreSQL (integration)', () => {
       freeDeliveryAbove: 8000,
       minOrderValue: 2000,
       storeNotice: 'Dashain hours: 9am–6pm',
+      officePhone: '',
     });
     expect(await prisma.setting.count()).toBe(4);
 
@@ -68,6 +71,7 @@ describe('SettingsService against PostgreSQL (integration)', () => {
       freeDeliveryAbove: 0,
       minOrderValue: 500,
       storeNotice: '',
+      officePhone: '',
     });
     const stored = await prisma.setting.findUniqueOrThrow({ where: { key: 'store_notice' } });
     expect(stored.value).toBe('');
@@ -82,6 +86,17 @@ describe('SettingsService against PostgreSQL (integration)', () => {
     const numbers = await svc.settings.getNumbers();
     expect(numbers.deliveryCharge).toBe(100);
     expect((await svc.settings.getRaw()).delivery_charge).toBe('not-a-number');
+  });
+
+  it('stores and trims the office phone used by the call actions', async () => {
+    const updated = await svc.settings.update({ officePhone: '  +977 9800 000 000  ' });
+    expect(updated.officePhone).toBe('+977 9800 000 000');
+    expect((await prisma.setting.findUniqueOrThrow({ where: { key: 'office_phone' } })).value).toBe(
+      '+977 9800 000 000',
+    );
+
+    const cleared = await svc.settings.update({ officePhone: '   ' });
+    expect(cleared.officePhone).toBe('');
   });
 
   it('rejects an empty update without touching stored rows', async () => {

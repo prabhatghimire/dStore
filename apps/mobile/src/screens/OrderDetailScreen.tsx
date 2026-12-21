@@ -15,10 +15,12 @@ import {
   Screen,
   type IconName,
 } from '../components/ui';
+import { telHref } from '../lib/contact';
 import { formatDateOnly, formatDateTime, formatNpr } from '../lib/format';
 import { buildOrderTimeline, paymentHint, TimelineStep } from '../lib/orders';
 import { useReorder } from '../hooks/useReorder';
 import { ShopStackParamList } from '../navigation/types';
+import { useSettings } from '../store/SettingsContext';
 import { colors, radius, spacing, type } from '../theme';
 import { Order } from '../types';
 
@@ -32,9 +34,13 @@ const STEP_TONE: Record<TimelineStep['state'], { dot: string; border: string; te
   warn: { dot: colors.amber, border: colors.amber, text: colors.amber },
 };
 
-function callOffice() {
-  Alert.alert('Call the office', 'Phone number for the dStore office is not configured in the app yet.', [{ text: 'OK' }]);
-  void Linking.openURL('tel:');
+function callOffice(officePhone: string) {
+  const href = telHref(officePhone);
+  if (!href) {
+    Alert.alert('Call the office', 'Phone number for the dStore office is not configured in the app yet.', [{ text: 'OK' }]);
+    return;
+  }
+  void Linking.openURL(href);
 }
 
 function stepTimestamp(order: Order, key: string): string | null {
@@ -66,6 +72,7 @@ function holdNote(order: Order): string | null {
 export function OrderDetailScreen({ navigation, route }: Props) {
   const { orderId, orderNo } = route.params;
   const { reorder, reorderingId } = useReorder();
+  const { settings } = useSettings();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -328,7 +335,7 @@ export function OrderDetailScreen({ navigation, route }: Props) {
             title="Call office"
             variant="secondary"
             icon="call-outline"
-            onPress={callOffice}
+            onPress={() => callOffice(settings.officePhone)}
             style={{ marginTop: spacing.md }}
           />
         </Card>

@@ -23,6 +23,7 @@ One line per decision; append-only. Anything that changes scope, stack or money 
 | D-17 | 2026-12-21 | Retailer web app is a separate Next.js App Router app (`apps/web`) that reuses the retailer API contract, UI kit and cart/settings stores rather than a shared cross-platform codebase | Shopkeepers with a counter PC or tablet get the same flows; the mobile app stays simple and the web app can evolve independently | One React Native codebase for both (weak desktop UX, more risk to the mobile app) |
 | D-18 | 2026-12-21 | Retailer web app is priced as a fixed add-on: NPR 1,60,000 (20 development days × NPR 8,000), 4 calendar weeks, 40/30/20/10 payment, 30-day warranty, optional support NPR 12,000/month | Keeps the 70-day MVP envelope untouched and makes the web add-on easy to approve separately | Folding it into the MVP total (would change the agreed Phase 1 price) |
 | D-19 | 2026-12-21 | PostHog is the product analytics tool for the retailer web and mobile clients: opt-in through env tokens, identify shops by database id only, and disable autocapture and session recording | Understand which flows shopkeepers actually use without collecting personal or shop data; the admin panel stays unmonitored | Google Analytics (more PII by default); full autocapture (risk of capturing phones and addresses) |
+| D-20 | 2026-12-21 | The office phone lives in Settings (`office_phone` key/value row), edited from the admin Settings page; retailer clients dial it with a `tel:` link when set and keep the "not configured" notice otherwise | Resolves the code side of Q-07 without a migration (the settings table is key/value) and the office can change the number without an app release | Hard-coding a number in the apps (requires a release to change) |
 
 ## Open questions (owner: client)
 
@@ -34,4 +35,4 @@ One line per decision; append-only. Anything that changes scope, stack or money 
 | Q-04 | Which product images will be supplied, and who takes photos of missing SKUs | Week 4 |
 | Q-05 | Confirm MRP/price list and credit limits per retailer for seed import | Week 3 |
 | Q-06 | Which Phase 2 items to start first from the uncommitted 30-day budget | After Phase 1 UAT |
-| Q-07 | Office order/accounts phone number shown behind "Call office" in the retailer app (app currently opens the dialler with no number pre-filled) | Before UAT |
+| Q-07 | Office order/accounts phone number for the retailer app and web "Call office" actions (now configured in admin Settings → Office phone; still needs the real number) | Before UAT |

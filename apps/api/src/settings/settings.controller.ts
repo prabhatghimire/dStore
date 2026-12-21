@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Patch } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsNumber, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import { IsNumber, IsOptional, IsString, Matches, MaxLength, Min } from 'class-validator';
 import { Role } from '@prisma/client';
 import { Roles } from '../common/decorators';
 import { SettingsService } from './settings.service';
@@ -29,6 +29,14 @@ export class UpdateSettingsDto {
   @IsString()
   @MaxLength(300)
   storeNotice?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  @Matches(/^[0-9+\-\s()]*$/, {
+    message: 'Office phone can only contain digits, spaces, +, -, ( and ).',
+  })
+  officePhone?: string;
 }
 
 @ApiTags('settings')

@@ -2,9 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
+import { CallOfficeButton } from '@/components/CallOffice';
 import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
-import { useToast } from '@/components/Toast';
 import {
   Button,
   Card,
@@ -31,7 +31,6 @@ export default function CheckoutPage() {
   const cart = useCart();
   const { retailer, refreshProfile } = useAuth();
   const { settings, refresh: refreshSettings } = useSettings();
-  const { toast } = useToast();
 
   const today = useMemo(() => startOfDay(new Date()), []);
   const [khata, setKhata] = useState<KhataStatement | null>(null);
@@ -132,10 +131,6 @@ export default function CheckoutPage() {
     } finally {
       setPlacing(false);
     }
-  };
-
-  const callOffice = () => {
-    toast('Phone number for the dStore office is not configured in the app yet.', 'info');
   };
 
   if (cart.lines.length === 0 && !placing) {
@@ -321,14 +316,9 @@ export default function CheckoutPage() {
           when the order is approved.
         </p>
 
-        <button
-          type="button"
-          onClick={callOffice}
-          className="mx-auto flex min-h-[32px] items-center justify-center gap-1.5 rounded text-xs text-muted transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-        >
-          <Icon name="call" className="h-3.5 w-3.5" />
-          Need help with an order? Contact the office
-        </button>
+        <div className="flex justify-center">
+          <CallOfficeButton variant="link" label="Need help with an order? Contact the office" />
+        </div>
 
         {error && <Notice tone="error" message={error} onDismiss={() => setError(null)} />}
 

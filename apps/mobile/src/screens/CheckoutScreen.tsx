@@ -20,6 +20,7 @@ import {
   SectionHeader,
   type IconName,
 } from '../components/ui';
+import { telHref } from '../lib/contact';
 import { addDays, formatDate, formatNpr, localNoonIso, relativeDayLabel, roundMoney, startOfDay } from '../lib/format';
 import { ShopStackParamList } from '../navigation/types';
 import { useTabs } from '../navigation/useTabs';
@@ -165,8 +166,12 @@ export function CheckoutScreen({ navigation }: Props) {
   };
 
   const handleCallOffice = () => {
-    Alert.alert('Call the office', 'Phone number for the dStore office is not configured in the app yet.', [{ text: 'OK' }]);
-    void Linking.openURL('tel:');
+    const href = telHref(settings.officePhone);
+    if (!href) {
+      Alert.alert('Call the office', 'Phone number for the dStore office is not configured in the app yet.', [{ text: 'OK' }]);
+      return;
+    }
+    void Linking.openURL(href);
   };
 
   if (cart.lines.length === 0 && !placing) {
