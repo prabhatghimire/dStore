@@ -1,4 +1,4 @@
-import { planReorder } from '../src/lib/reorder';
+import { planReorder, reorderSummary } from '../src/lib/reorder';
 import type { Product } from '../src/types';
 import { makeProduct } from './helpers';
 
@@ -63,5 +63,22 @@ describe('planReorder', () => {
     const plan = planReorder([item('p1', 'Rice', 2), item('p2', 'Gone', 1)], catalogue(rice));
     expect(plan.lines.map((l) => l.product.id)).toEqual(['p1']);
     expect(plan.skipped).toEqual([{ name: 'Gone', reason: 'not_found' }]);
+  });
+});
+
+describe('reorderSummary', () => {
+  it('celebrates a clean reorder', () => {
+    expect(reorderSummary(1, 0)).toBe('Added 1 product to your cart.');
+    expect(reorderSummary(2, 0)).toBe('Added 2 products to your cart.');
+  });
+
+  it('mentions skipped items', () => {
+    expect(reorderSummary(2, 1)).toBe('Added 2 products to your cart. 1 unavailable item skipped.');
+    expect(reorderSummary(1, 3)).toBe('Added 1 product to your cart. 3 unavailable items skipped.');
+  });
+
+  it('explains when nothing could be added', () => {
+    expect(reorderSummary(0, 2)).toBe('None of these items are available right now.');
+    expect(reorderSummary(0, 0)).toBe('Nothing was added to your cart.');
   });
 });

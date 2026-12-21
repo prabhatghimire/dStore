@@ -1,4 +1,5 @@
 import type { OrderItem, Product } from '../types';
+import { pluralize } from './format';
 import { maxQtyFor, minQtyFor, stockInfo } from './products';
 
 export type ReorderSkipReason = 'not_found' | 'unavailable';
@@ -44,4 +45,14 @@ export function planReorder(
   }
 
   return { lines, skipped };
+}
+
+/** Toast copy after a reorder attempt. */
+export function reorderSummary(added: number, skipped: number): string {
+  if (added === 0) {
+    return skipped > 0 ? 'None of these items are available right now.' : 'Nothing was added to your cart.';
+  }
+  const addedText = `Added ${added} ${pluralize(added, 'product')} to your cart.`;
+  if (skipped === 0) return addedText;
+  return `${addedText} ${skipped} unavailable ${pluralize(skipped, 'item')} skipped.`;
 }

@@ -33,6 +33,7 @@
 - [x] Orders list with status badges, filter chips, pull to refresh
 - [x] Order detail: items, totals, delivery info, status timeline
 - [x] Reorder from order detail: items go back to the cart clamped to current stock/MOQ, unavailable items skipped
+- [x] Buy again from the orders list (shares the reorder hook and stock checks)
 - [x] Khata: balance card, credit limit bar, statement list, empty state
 - [x] Account: shop info, editable address/area, PAN/VAT read-only, app version
 

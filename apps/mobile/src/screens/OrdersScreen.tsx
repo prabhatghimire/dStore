@@ -8,6 +8,7 @@ import { listOrders } from '../api/orders';
 import { OrderStatusBadge, PaymentMethodBadge } from '../components/StatusBadge';
 import { Button, Card, EmptyState, ErrorState, LoadingState, Screen, ScreenTitle } from '../components/ui';
 import { formatDate, formatNpr } from '../lib/format';
+import { useReorder } from '../hooks/useReorder';
 import { ORDER_FILTERS, OrderFilterKey, orderSummaryLine } from '../lib/orders';
 import { ShopStackParamList } from '../navigation/types';
 import { useTabs } from '../navigation/useTabs';
@@ -40,6 +41,7 @@ const FILTER_EMPTY_COPY: Record<OrderFilterKey, { title: string; message: string
 
 export function OrdersScreen({ navigation }: Props) {
   const tabs = useTabs();
+  const { reorder, reorderingId } = useReorder();
   const [filter, setFilter] = useState<OrderFilterKey>('ALL');
   const [orders, setOrders] = useState<Order[]>([]);
   const [counts, setCounts] = useState<OrderCounts>(EMPTY_COUNTS);
@@ -183,28 +185,55 @@ export function OrdersScreen({ navigation }: Props) {
             </View>
           ) : null}
 
-          {orders.map((order) => (
-            <Card
-              key={order.id}
-              style={styles.orderCard}
-              onPress={() => navigation.navigate('OrderDetail', { orderId: order.id, orderNo: order.orderNo })}
-              accessibilityLabel={`Order ${order.orderNo}`}
-            >
-              <View style={styles.orderTop}>
-                <Text style={styles.orderNo}>{order.orderNo}</Text>
-                <OrderStatusBadge status={order.status} size="sm" />
-              </View>
-              <Text style={[type.body, { marginTop: spacing.sm }]}>{orderSummaryLine(order)}</Text>
-              <Text style={[type.caption, { marginTop: 2 }]}>Placed on {formatDate(order.createdAt)}</Text>
-              <View style={styles.orderBottom}>
-                <PaymentMethodBadge method={order.paymentMethod} size="sm" short />
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <Text style={styles.orderTotal}>{formatNpr(order.total)}</Text>
-                  <Ionicons name="chevron-forward" size={16} color={colors.grey} style={{ marginLeft: spacing.xs }} />
+          {orders.map((order) => {
+            const openOrder = () =>
+              navigation.navigate('OrderDetail', { orderId: order.id, orderNo: order.orderNo });
+            const busy = reorderingId === order.id;
+            return (
+              <Card key={order.id} style={styles.orderCard}>
+                <Pressable
+                  onPress={openOrder}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Order ${order.orderNo}`}
+                  style={({ pressed }) => [pressed && { opacity: 0.85 }]}
+                >
+                  <View style={styles.orderTop}>
+                    <Text style={styles.orderNo}>{order.orderNo}</Text>
+                    <OrderStatusBadge status={order.status} size="sm" />
+                  </View>
+                  <Text style={[type.body, { marginTop: spacing.sm }]}>{orderSummaryLine(order)}</Text>
+                  <Text style={[type.caption, { marginTop: 2 }]}>Placed on {formatDate(order.createdAt)}</Text>
+                </Pressable>
+                <View style={styles.orderBottom}>
+                  <PaymentMethodBadge method={order.paymentMethod} size="sm" short />
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Text style={styles.orderTotal}>{formatNpr(order.total)}</Text>
+                    <Pressable
+                      onPress={openOrder}
+                      accessibilityRole="button"
+                      accessibilityLabel={`View order ${order.orderNo}`}
+                      hitSlop={8}
+                      style={{ marginLeft: spacing.xs }}
+                    >
+                      <Ionicons name="chevron-forward" size={16} color={colors.grey} />
+                    </Pressable>
+                  </View>
                 </View>
-              </View>
-            </Card>
-          ))}
+                <Button
+                  title={busy ? 'Adding…' : 'Buy again'}
+                  variant="secondary"
+                  size="sm"
+                  icon="refresh-outline"
+                  loading={busy}
+                  disabled={reorderingId !== null}
+                  onPress={() => {
+                    void reorder(order.id);
+                  }}
+                  style={{ marginTop: spacing.sm, alignSelf: 'flex-start' }}
+                />
+              </Card>
+            );
+          })}
 
           {orders.length < total ? (
             <Button
