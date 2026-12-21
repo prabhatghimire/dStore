@@ -21,6 +21,7 @@ import {
   type IconName,
 } from '../components/ui';
 import { useBuyAgain } from '../hooks/useBuyAgain';
+import { useRecent } from '../store/RecentContext';
 import { formatDate, formatNpr } from '../lib/format';
 import { stockInfo } from '../lib/products';
 import { ShopStackParamList } from '../navigation/types';
@@ -50,6 +51,7 @@ export function HomeScreen({ navigation }: Props) {
   const { settings, refresh: refreshSettings } = useSettings();
   const cart = useCart();
   const buyAgain = useBuyAgain();
+  const recent = useRecent();
   const tabs = useTabs();
   const { showToast } = useToast();
 
@@ -349,6 +351,37 @@ export function HomeScreen({ navigation }: Props) {
                 </>
               ) : null}
 
+              {/* Recently viewed */}
+              {recent.items.length > 0 ? (
+                <View style={{ marginTop: spacing.md }}>
+                  <SectionHeader title="Recently viewed" subtitle="Pick up where you left off" />
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={{ marginHorizontal: -spacing.lg }}
+                    contentContainerStyle={{ paddingHorizontal: spacing.lg }}
+                  >
+                    {recent.items.map((product) => (
+                      <Pressable
+                        key={product.id}
+                        onPress={() => openProduct(product.id)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`View ${product.name}`}
+                        style={({ pressed }) => [styles.recentCard, pressed && { opacity: 0.85 }]}
+                      >
+                        <ProductImage uri={product.imageUrl} size={56} />
+                        <Text style={styles.buyAgainName} numberOfLines={2}>
+                          {product.name}
+                        </Text>
+                        <Text style={styles.buyAgainPrice} numberOfLines={1}>
+                          {formatNpr(product.price)}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </ScrollView>
+                </View>
+              ) : null}
+
               {/* Featured products */}
               {featured.length > 0 ? (
                 <>
@@ -496,4 +529,13 @@ const styles = StyleSheet.create({
   },
   buyAgainName: { ...type.bodyStrong, fontSize: 13, lineHeight: 17, marginTop: spacing.sm, minHeight: 34 },
   buyAgainPrice: { ...type.caption, marginTop: 2, color: colors.ink, fontWeight: '700' },
+  recentCard: {
+    width: 120,
+    marginRight: spacing.md,
+    padding: spacing.sm,
+    borderRadius: radius.card,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
 });

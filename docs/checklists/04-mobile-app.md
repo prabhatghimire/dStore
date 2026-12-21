@@ -27,6 +27,7 @@
 - [x] Save for later: heart on product detail, persisted list in the cart with move-to-cart and remove
 - [x] Quick order: product code + quantity lookup, editable list, add all to cart
 - [x] Home buy-again strip from the latest order with one-tap add
+- [x] Recently viewed strip on Home, persisted per device
 - [x] PostHog monitoring: screen views, identify/reset and core commerce events (no autocapture or session replay)
 - [x] Checkout: COD and credit selection with remaining-limit text, delivery date chips, notes, totals, Place order
 - [x] Order placed screen with order number and continue shopping

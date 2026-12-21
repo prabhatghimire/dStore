@@ -23,6 +23,7 @@ import { formatNpr } from '../lib/format';
 import { maxQtyFor, minQtyFor, stockInfo } from '../lib/products';
 import { ShopStackParamList } from '../navigation/types';
 import { useCart } from '../store/CartContext';
+import { useRecent } from '../store/RecentContext';
 import { useSaved } from '../store/SavedContext';
 import { colors, spacing, type } from '../theme';
 import { Product } from '../types';
@@ -33,6 +34,7 @@ export function ProductDetailScreen({ navigation, route }: Props) {
   const { productId } = route.params;
   const cart = useCart();
   const savedList = useSaved();
+  const { remember: rememberProduct } = useRecent();
   const { showToast } = useToast();
 
   const [product, setProduct] = useState<Product | null>(null);
@@ -49,6 +51,7 @@ export function ProductDetailScreen({ navigation, route }: Props) {
       const fresh = await getProduct(productId);
       setProduct(fresh);
       cart.syncProducts([fresh]);
+      rememberProduct(fresh);
       capture('product_viewed', {
         product_id: fresh.id,
         category_id: fresh.categoryId,

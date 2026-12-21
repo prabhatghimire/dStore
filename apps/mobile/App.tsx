@@ -7,6 +7,7 @@ import { installNotificationHandler } from './src/lib/notifications';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { AuthProvider } from './src/store/AuthContext';
 import { CartProvider } from './src/store/CartContext';
+import { RecentProvider } from './src/store/RecentContext';
 import { SavedProvider } from './src/store/SavedContext';
 import { SettingsProvider } from './src/store/SettingsContext';
 
@@ -25,10 +26,12 @@ export default function App() {
           <Monitoring />
           <CartProvider>
             <SavedProvider>
-              <SettingsProvider>
+              <RecentProvider>
+                <SettingsProvider>
                 <RootNavigator />
                 <StatusBar style="dark" />
-              </SettingsProvider>
+                </SettingsProvider>
+              </RecentProvider>
             </SavedProvider>
           </CartProvider>
         </AuthProvider>
