@@ -1,0 +1,67 @@
+import { planReorder } from '../src/lib/reorder';
+import type { Product } from '../src/types';
+import { makeProduct } from './helpers';
+
+function item(productId: string, productName: string, qty: number) {
+  return { productId, productName, qty };
+}
+
+function catalogue(...products: Product[]): Map<string, Product> {
+  return new Map(products.map((p) => [p.id, p]));
+}
+
+describe('planReorder', () => {
+  it('returns an empty plan when the order has no items', () => {
+    expect(planReorder([], new Map())).toEqual({ lines: [], skipped: [] });
+  });
+
+  it('keeps orderable items in order with their quantities', () => {
+    const rice = makeProduct({ id: 'p1', name: 'Rice', stockQty: 20, moq: 1 });
+    const tea = makeProduct({ id: 'p2', name: 'Tea', stockQty: 10, moq: 2 });
+    const plan = planReorder([item('p1', 'Rice', 3), item('p2', 'Tea', 4)], catalogue(rice, tea));
+
+    expect(plan.skipped).toEqual([]);
+    expect(plan.lines).toEqual([
+      { product: rice, qty: 3 },
+      { product: tea, qty: 4 },
+    ]);
+  });
+
+  it('clamps quantities to the current MOQ and stock', () => {
+    const product = makeProduct({ id: 'p1', stockQty: 5, moq: 2 });
+    expect(planReorder([item('p1', 'Rice', 1)], catalogue(product)).lines[0].qty).toBe(2);
+    expect(planReorder([item('p1', 'Rice', 99)], catalogue(product)).lines[0].qty).toBe(5);
+  });
+
+  it('skips products that no longer exist', () => {
+    const plan = planReorder([item('gone', 'Old Product', 2)], new Map());
+    expect(plan.lines).toEqual([]);
+    expect(plan.skipped).toEqual([{ name: 'Old Product', reason: 'not_found' }]);
+  });
+
+  it('skips products that are out of stock or below MOQ', () => {
+    const out = makeProduct({ id: 'p1', name: 'Rice', stockQty: 0 });
+    const short = makeProduct({ id: 'p2', name: 'Tea', stockQty: 2, moq: 5 });
+    const plan = planReorder([item('p1', 'Rice', 1), item('p2', 'Tea', 1)], catalogue(out, short));
+
+    expect(plan.lines).toEqual([]);
+    expect(plan.skipped).toEqual([
+      { name: 'Rice', reason: 'unavailable' },
+      { name: 'Tea', reason: 'unavailable' },
+    ]);
+  });
+
+  it('does not plan the same product twice', () => {
+    const rice = makeProduct({ id: 'p1', name: 'Rice' });
+    const plan = planReorder([item('p1', 'Rice', 1), item('p1', 'Rice', 4)], catalogue(rice));
+    expect(plan.lines).toHaveLength(1);
+    expect(plan.lines[0].qty).toBe(1);
+  });
+
+  it('mixes available and skipped items', () => {
+    const rice = makeProduct({ id: 'p1', name: 'Rice', stockQty: 8 });
+    const plan = planReorder([item('p1', 'Rice', 2), item('p2', 'Gone', 1)], catalogue(rice));
+    expect(plan.lines.map((l) => l.product.id)).toEqual(['p1']);
+    expect(plan.skipped).toEqual([{ name: 'Gone', reason: 'not_found' }]);
+  });
+});

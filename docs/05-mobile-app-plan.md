@@ -38,7 +38,7 @@ Each tab has its own stack so the order detail, product detail and checkout scre
 | 9 | Checkout | Payment method selector (COD always; Credit khata only when limit available, shows remaining limit), requested delivery date (chips: Today / Tomorrow / pick), notes, totals, Place order |
 | 10 | Order placed | Success state with order number and buttons: View order, Continue shopping |
 | 11 | Orders | List with status badges and filter chips; pull to refresh |
-| 12 | Order detail | Items, totals, delivery info, timeline (Placed → Approved → Dispatched → Delivered), cancel hint (call office) |
+| 12 | Order detail | Items, totals, delivery info, timeline (Placed → Approved → Dispatched → Delivered), cancel hint (call office), reorder items back to cart |
 | 13 | Khata | Balance card (outstanding, credit limit, pending credit on open credit orders), credit-available bar, payments received, statement list (credit/debit with running balance), load older entries |
 | 14 | Account | Shop details, editable address/area, phone, PAN/VAT, sign out |
 | 15 | Status screens | Pending approval, suspended, offline/error, empty states |

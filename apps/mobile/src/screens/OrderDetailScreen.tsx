@@ -2,9 +2,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { Alert, Linking, StyleSheet, Text, View } from 'react-native';
+import { getProduct } from '../api/catalog';
 import { errorMessage, isApiError } from '../api/client';
 import { getOrder } from '../api/orders';
 import { OrderStatusBadge, PaymentMethodBadge } from '../components/StatusBadge';
+import { useToast } from '../components/Toast';
 import {
   Button,
   Card,
@@ -15,9 +17,11 @@ import {
   Screen,
   type IconName,
 } from '../components/ui';
-import { formatDateOnly, formatDateTime, formatNpr } from '../lib/format';
+import { formatDateOnly, formatDateTime, formatNpr, pluralize } from '../lib/format';
 import { buildOrderTimeline, paymentHint, TimelineStep } from '../lib/orders';
+import { planReorder } from '../lib/reorder';
 import { ShopStackParamList } from '../navigation/types';
+import { useCart } from '../store/CartContext';
 import { colors, radius, spacing, type } from '../theme';
 import { Order } from '../types';
 
@@ -64,7 +68,10 @@ function holdNote(order: Order): string | null {
 
 export function OrderDetailScreen({ navigation, route }: Props) {
   const { orderId, orderNo } = route.params;
+  const cart = useCart();
+  const { showToast } = useToast();
   const [order, setOrder] = useState<Order | null>(null);
+  const [reordering, setReordering] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -107,6 +114,42 @@ export function OrderDetailScreen({ navigation, route }: Props) {
   useEffect(() => {
     void load('initial');
   }, [load, reloadKey]);
+
+  const handleReorder = async () => {
+    if (reordering || !order?.items?.length) return;
+    setReordering(true);
+    try {
+      const entries = await Promise.all(
+        order.items.map(async (item) => {
+          try {
+            return [item.productId, await getProduct(item.productId)] as const;
+          } catch {
+            // Removed products are reported as skipped below.
+            return [item.productId, null] as const;
+          }
+        }),
+      );
+      const plan = planReorder(order.items, new Map(entries));
+      let added = 0;
+      for (const line of plan.lines) {
+        const result = cart.addItem(line.product, line.qty);
+        if (result.ok) added += 1;
+        else plan.skipped.push({ name: line.product.name, reason: 'unavailable' });
+      }
+      if (added === 0) {
+        showToast('None of these items are available right now.', 'info');
+      } else if (plan.skipped.length > 0) {
+        showToast(
+          `Added ${added} ${pluralize(added, 'product')} to your cart. ${plan.skipped.length} unavailable ${pluralize(plan.skipped.length, 'item')} skipped.`,
+          'info',
+        );
+      } else {
+        showToast(`Added ${added} ${pluralize(added, 'product')} to your cart.`, 'success');
+      }
+    } finally {
+      setReordering(false);
+    }
+  };
 
   if (loading && !order) {
     return (
@@ -265,6 +308,19 @@ export function OrderDetailScreen({ navigation, route }: Props) {
             </View>
           ))}
         </View>
+        {items.length > 0 ? (
+          <Button
+            title={reordering ? 'Adding to cart…' : 'Reorder these items'}
+            variant="secondary"
+            icon="cart-outline"
+            loading={reordering}
+            disabled={reordering}
+            onPress={() => {
+              void handleReorder();
+            }}
+            style={{ marginTop: spacing.md }}
+          />
+        ) : null}
         <View style={styles.totals}>
           <KeyValue label="Subtotal" value={formatNpr(order.subtotal)} />
           <KeyValue label="Delivery charge" value={order.deliveryCharge > 0 ? formatNpr(order.deliveryCharge) : 'Free'} />
