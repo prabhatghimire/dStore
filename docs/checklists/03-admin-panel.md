@@ -61,5 +61,6 @@
 - [x] Keyboard accessible forms and dialogs; visible focus rings
 - [x] Money right-aligned, dates formatted `17 Dec 2026, 21:10`
 - [x] Works at 1280px and degrades acceptably at 768px
+- [x] PostHog monitoring: pageviews and staff identity by id/role (no autocapture or session replay)
 - [x] `pnpm --filter @dstore/admin build` passes
 - [ ] Smoke test of every route against staging API

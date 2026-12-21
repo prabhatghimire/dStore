@@ -164,19 +164,20 @@ pandoc docs/09-run-and-test-guide.md -f gfm \
 
 ## 10. Monitoring (PostHog)
 
-Both retailer clients send product analytics to PostHog when a project token is configured; with an empty token the analytics module is a no-op.
+The retailer web, retailer mobile and admin panel clients send product analytics to PostHog when a project token is configured; with an empty token the analytics module is a no-op.
 
 | App | Variables | Where |
 | --- | --- | --- |
 | Retailer web | `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` | `apps/web/.env.local` |
 | Retailer mobile | `EXPO_PUBLIC_POSTHOG_PROJECT_TOKEN`, `EXPO_PUBLIC_POSTHOG_HOST` | `apps/mobile/.env` |
+| Admin panel | `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` | `apps/admin/.env.local` |
 
 Default host: `https://us.i.posthog.com`.
 
 What is captured:
 
-- `$pageview` on every web route and `screen` events on every mobile route.
-- Retailer identity by database id after sign-in (`identify`), reset on sign-out.
+- `$pageview` on every web route (retailer web and admin panel) and `screen` events on every mobile route.
+- Retailer identity by database id after sign-in (`identify`), reset on sign-out; the admin panel does the same for staff ids and their role.
 - Commerce events: `product_viewed`, `cart_item_added`, `order_placed`, `reorder_used`, `quick_order_added`, `saved_item_toggled`.
 
-Privacy defaults: element autocapture and session recording are disabled, and no shop name, owner name, phone number or address is sent. Keep it that way when adding events: put ids, counts and amounts in properties, never customer text. Set the token to an empty value to turn monitoring off for a build.
+Privacy defaults: element autocapture and session recording are disabled, and no shop name, owner name, phone number, address or staff name/email is sent. Keep it that way when adding events: put ids, counts and amounts in properties, never customer text. Set the token to an empty value to turn monitoring off for a build.

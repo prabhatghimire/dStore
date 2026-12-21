@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { AuthProvider } from '@/lib/auth';
+import { Monitoring } from '@/components/Monitoring';
 import { ToastProvider } from '@/components/Toast';
 
 export const metadata: Metadata = {
@@ -18,7 +19,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <ToastProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <Monitoring />
+            {children}
+          </AuthProvider>
         </ToastProvider>
       </body>
     </html>
