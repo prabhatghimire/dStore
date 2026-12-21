@@ -48,6 +48,13 @@ cp apps/mobile/.env.example apps/mobile/.env
 cp apps/web/.env.example apps/web/.env.local
 ```
 
+Monitoring is optional and controlled by environment variables:
+
+- `apps/web/.env.local` → `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST`
+- `apps/mobile/.env` → `EXPO_PUBLIC_POSTHOG_PROJECT_TOKEN`, `EXPO_PUBLIC_POSTHOG_HOST`
+
+Leave the token empty to disable analytics.
+
 `apps/api/.env` needs at least:
 
 ```ini
@@ -154,3 +161,22 @@ pandoc docs/09-run-and-test-guide.md -f gfm \
 ```
 
 (When the template lives elsewhere, pass its full path. The command is the same for every doc.)
+
+## 10. Monitoring (PostHog)
+
+Both retailer clients send product analytics to PostHog when a project token is configured; with an empty token the analytics module is a no-op.
+
+| App | Variables | Where |
+| --- | --- | --- |
+| Retailer web | `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` | `apps/web/.env.local` |
+| Retailer mobile | `EXPO_PUBLIC_POSTHOG_PROJECT_TOKEN`, `EXPO_PUBLIC_POSTHOG_HOST` | `apps/mobile/.env` |
+
+Default host: `https://us.i.posthog.com`.
+
+What is captured:
+
+- `$pageview` on every web route and `screen` events on every mobile route.
+- Retailer identity by database id after sign-in (`identify`), reset on sign-out.
+- Commerce events: `product_viewed`, `cart_item_added`, `order_placed`, `reorder_used`, `quick_order_added`, `saved_item_toggled`.
+
+Privacy defaults: element autocapture and session recording are disabled, and no shop name, owner name, phone number or address is sent. Keep it that way when adding events: put ids, counts and amounts in properties, never customer text. Set the token to an empty value to turn monitoring off for a build.

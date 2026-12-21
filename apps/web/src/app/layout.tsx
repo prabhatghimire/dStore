@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { AppShell } from '@/components/AppShell';
+import { Monitoring } from '@/components/Monitoring';
 import { ToastProvider } from '@/components/Toast';
 import { AuthProvider } from '@/lib/auth';
 import { CartProvider } from '@/store/CartContext';
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AuthProvider>
             <CartProvider>
               <SettingsProvider>
+                <Monitoring />
                 <AppShell>{children}</AppShell>
               </SettingsProvider>
             </CartProvider>

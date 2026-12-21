@@ -7,6 +7,7 @@ import { ProductImage } from '@/components/ProductImage';
 import { QtyStepper } from '@/components/QtyStepper';
 import { useToast } from '@/components/Toast';
 import { Badge, Button, Card, ErrorState, KeyValue, LoadingState, Notice, SectionHeader } from '@/components/ui';
+import { capture } from '@/lib/analytics';
 import { getProduct, isApiError } from '@/lib/api';
 import { maxQtyFor, minQtyFor, stockInfo } from '@/lib/cart';
 import { formatNpr } from '@/lib/format';
@@ -34,6 +35,12 @@ export default function ProductDetailPage() {
       const fresh = await getProduct(productId);
       setProduct(fresh);
       cart.syncProducts([fresh]);
+      capture('product_viewed', {
+        product_id: fresh.id,
+        category_id: fresh.categoryId,
+        price: fresh.price,
+        in_stock: fresh.stockQty >= fresh.moq,
+      });
       const min = minQtyFor(fresh);
       const max = maxQtyFor(fresh);
       setQty(fresh.stockQty >= min ? min : Math.max(1, Math.min(min, max)));

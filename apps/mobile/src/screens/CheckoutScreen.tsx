@@ -7,6 +7,7 @@ import { Alert, Linking, Platform, Pressable, StyleSheet, Text, View } from 'rea
 import { errorMessage, isNetworkError } from '../api/client';
 import { getKhata } from '../api/khata';
 import { createOrder } from '../api/orders';
+import { capture } from '../lib/analytics';
 import { useToast } from '../components/Toast';
 import {
   Button,
@@ -137,6 +138,12 @@ export function CheckoutScreen({ navigation }: Props) {
         paymentMethod: method,
         notes: notes.trim() ? notes.trim() : undefined,
         deliveryDate: localNoonIso(selectedDate),
+      });
+      capture('order_placed', {
+        order_id: order.id,
+        payment_method: method,
+        total: order.total,
+        item_count: cart.lines.length,
       });
       cart.clear();
       void refreshProfile();

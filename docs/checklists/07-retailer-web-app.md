@@ -44,4 +44,5 @@
 - [x] Full flow smoke-tested locally in the browser (sign in with OTP, home, catalog, product, cart, credit checkout, order placed, order detail, orders list, khata, account save, sign out)
 - [ ] Full flow verified in a browser against staging API
 - [x] 360×640 layout checked (automated browser check: no horizontal overflow on login, home, catalog, product, cart, checkout, orders, khata, account)
+- [x] PostHog monitoring: pageviews, identify/reset and core commerce events (no autocapture or session replay)
 - [ ] Staging deployment (shop subdomain) and UAT sign-off

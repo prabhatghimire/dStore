@@ -116,6 +116,7 @@ Hosting target: client-owned cloud account, Docker images for API and admin, man
 - API: structured request log (method, path, status, duration), `/api/v1/health`, error responses shaped `{ statusCode, message, error }`.
 - Database: nightly logical backup plus weekly restore test; documented in the handover checklist.
 - Backups and retention are the client's accounts; the repository documents the commands.
+- PostHog product analytics in the retailer web and mobile clients: opt-in through env tokens, identify by shop id only, autocapture and session replay off (`docs/09`).
 - Later: Sentry for app + admin, uptime monitor on `/health`.
 
 ## 9. Extension points (so later phases do not hurt)

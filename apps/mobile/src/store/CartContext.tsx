@@ -11,6 +11,7 @@ import React, {
 import { getProduct } from '../api/catalog';
 import { isApiError } from '../api/client';
 import { CartLine, parseStored, reconcileLine } from '../lib/cart';
+import { capture } from '../lib/analytics';
 import { roundMoney } from '../lib/format';
 import { Product } from '../types';
 import { useAuth } from './AuthContext';
@@ -181,6 +182,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       : [...linesRef.current, { product, qty: target }];
     linesRef.current = next;
     setLines(next);
+    capture('cart_item_added', { product_id: product.id, quantity: target, price: product.price });
     if (requested > stockQty) {
       return {
         ok: true,

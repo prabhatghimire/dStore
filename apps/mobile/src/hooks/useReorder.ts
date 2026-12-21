@@ -3,6 +3,7 @@ import { getProduct } from '../api/catalog';
 import { errorMessage } from '../api/client';
 import { getOrder } from '../api/orders';
 import { useToast } from '../components/Toast';
+import { capture } from '../lib/analytics';
 import { planReorder, reorderSummary } from '../lib/reorder';
 import { useCart } from '../store/CartContext';
 
@@ -47,6 +48,7 @@ export function useReorder() {
           if (result.ok) added += 1;
           else plan.skipped.push({ name: line.product.name, reason: 'unavailable' });
         }
+        capture('reorder_used', { order_id: orderId, added, skipped: plan.skipped.length });
         showToast(reorderSummary(added, plan.skipped.length), added > 0 && plan.skipped.length === 0 ? 'success' : 'info');
       } catch (err) {
         showToast(errorMessage(err), 'error');

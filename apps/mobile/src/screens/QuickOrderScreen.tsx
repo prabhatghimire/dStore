@@ -8,6 +8,7 @@ import { ProductImage } from '../components/ProductImage';
 import { QtyStepper } from '../components/QtyStepper';
 import { useToast } from '../components/Toast';
 import { Button, Card, EmptyState, Input, Notice, Screen, ScreenTitle, SectionHeader } from '../components/ui';
+import { capture } from '../lib/analytics';
 import { formatNpr, pluralize } from '../lib/format';
 import { QuickLine, findExactProduct, mergeQuickLine, quickQty } from '../lib/quickOrder';
 import { ShopStackParamList } from '../navigation/types';
@@ -68,6 +69,7 @@ export function QuickOrderScreen({ navigation }: Props) {
       else showToast(result.message ?? `Could not add ${line.product.name}.`, 'error');
     }
     if (added > 0) {
+      capture('quick_order_added', { products: added });
       showToast(`Added ${added} ${pluralize(added, 'product')} to your cart.`, 'success');
       setLines([]);
     }

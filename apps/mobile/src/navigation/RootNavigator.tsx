@@ -1,6 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { DefaultTheme, NavigationContainer, Theme } from '@react-navigation/native';
+import {
+  DefaultTheme,
+  NavigationContainer,
+  Theme,
+  useNavigationContainerRef,
+  type ParamListBase,
+} from '@react-navigation/native';
 import { createNativeStackNavigator, NativeStackNavigationOptions } from '@react-navigation/native-stack';
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
@@ -22,6 +28,7 @@ import { OtpScreen } from '../screens/auth/OtpScreen';
 import { RegisterScreen } from '../screens/auth/RegisterScreen';
 import { SignInScreen } from '../screens/auth/SignInScreen';
 import { WelcomeScreen } from '../screens/auth/WelcomeScreen';
+import { screenView } from '../lib/analytics';
 import { useAuth } from '../store/AuthContext';
 import { useCart } from '../store/CartContext';
 import { colors, radius, spacing, type } from '../theme';
@@ -230,13 +237,19 @@ function OfflineGate() {
 
 export function RootNavigator() {
   const { status } = useAuth();
+  const navigationRef = useNavigationContainerRef<ParamListBase>();
+
+  const trackScreen = React.useCallback(() => {
+    const route = navigationRef.getCurrentRoute();
+    if (route) screenView(route.name);
+  }, [navigationRef]);
 
   if (status === 'bootstrapping') return <BootSplash />;
   if (status === 'offline') return <OfflineGate />;
   if (status === 'pending' || status === 'suspended') return <AccountStatusScreen />;
 
   return (
-    <NavigationContainer theme={navTheme}>
+    <NavigationContainer ref={navigationRef} theme={navTheme} onReady={trackScreen} onStateChange={trackScreen}>
       {status === 'signedIn' ? <MainTabs /> : <AuthNavigator />}
     </NavigationContainer>
   );

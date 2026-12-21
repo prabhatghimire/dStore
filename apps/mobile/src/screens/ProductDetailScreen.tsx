@@ -18,6 +18,7 @@ import {
   Screen,
   SectionHeader,
 } from '../components/ui';
+import { capture } from '../lib/analytics';
 import { formatNpr } from '../lib/format';
 import { maxQtyFor, minQtyFor, stockInfo } from '../lib/products';
 import { ShopStackParamList } from '../navigation/types';
@@ -48,6 +49,12 @@ export function ProductDetailScreen({ navigation, route }: Props) {
       const fresh = await getProduct(productId);
       setProduct(fresh);
       cart.syncProducts([fresh]);
+      capture('product_viewed', {
+        product_id: fresh.id,
+        category_id: fresh.categoryId,
+        price: fresh.price,
+        in_stock: fresh.stockQty >= fresh.moq,
+      });
       const min = minQtyFor(fresh);
       const max = maxQtyFor(fresh);
       setQty(fresh.stockQty >= min ? min : Math.max(1, Math.min(min, max)));
@@ -155,6 +162,7 @@ export function ProductDetailScreen({ navigation, route }: Props) {
         icon={saved ? 'heart' : 'heart-outline'}
         onPress={() => {
           savedList.toggle(product);
+          capture('saved_item_toggled', { product_id: product.id, saved: !saved });
           showToast(saved ? `Removed ${product.name} from saved items.` : `Saved ${product.name} for later.`, 'info');
         }}
         style={{ marginTop: spacing.sm }}

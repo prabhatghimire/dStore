@@ -1,6 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Monitoring } from './src/components/Monitoring';
 import { ToastProvider } from './src/components/Toast';
 import { installNotificationHandler } from './src/lib/notifications';
 import { RootNavigator } from './src/navigation/RootNavigator';
@@ -21,6 +22,7 @@ export default function App() {
     <SafeAreaProvider>
       <ToastProvider>
         <AuthProvider>
+          <Monitoring />
           <CartProvider>
             <SavedProvider>
               <SettingsProvider>

@@ -14,6 +14,7 @@ import {
   Notice,
   SectionHeader,
 } from '@/components/ui';
+import { capture } from '@/lib/analytics';
 import { createOrder, getKhata, isNetworkError } from '@/lib/api';
 import { addDays, formatDate, formatNpr, localNoonIso, relativeDayLabel, roundMoney, startOfDay, toYmd } from '@/lib/format';
 import { useAuth } from '@/lib/auth';
@@ -106,6 +107,12 @@ export default function CheckoutPage() {
         paymentMethod: method,
         notes: notes.trim() ? notes.trim() : undefined,
         deliveryDate: localNoonIso(selectedDate),
+      });
+      capture('order_placed', {
+        order_id: order.id,
+        payment_method: method,
+        total: order.total,
+        item_count: cart.lines.length,
       });
       cart.clear();
       void refreshProfile();
