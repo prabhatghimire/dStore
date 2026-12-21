@@ -90,3 +90,18 @@ body {
   @apply rounded-md bg-slate-200/80;
   animation: skeleton-pulse 1.4s ease-in-out infinite;
 }
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .print-sheet {
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+}
