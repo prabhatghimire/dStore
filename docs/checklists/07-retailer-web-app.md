@@ -32,6 +32,7 @@
 
 - [x] Orders list with status badges, filter chips with counts, pagination, empty states
 - [x] Order detail: items, totals, delivery info, status timeline, payment hint, office-contact card
+- [x] Reorder from order detail and Buy again from the orders list (stock/MOQ clamped, unavailable items skipped)
 - [x] Khata: balance card, credit available bar, payments received, statement with running balance and load-more
 - [x] Account: shop info, activity stats, editable shop name/area/address, session card, help notice
 

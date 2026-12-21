@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { OrderStatusBadge, PaymentMethodBadge } from '@/components/StatusBadge';
 import { Icon } from '@/components/icons';
 import { useToast } from '@/components/Toast';
+import { useReorder } from '@/hooks/useReorder';
 import { Button, Card, ErrorState, KeyValue, LoadingState, Notice } from '@/components/ui';
 import { errorMessage, getOrder, isApiError } from '@/lib/api';
 import { formatDateOnly, formatDateTime, formatNpr } from '@/lib/format';
@@ -49,6 +50,7 @@ export default function OrderDetailPage() {
   const params = useParams<{ id: string }>();
   const orderId = String(params.id);
   const { toast } = useToast();
+  const { reorder, reorderingId } = useReorder();
 
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
@@ -239,6 +241,22 @@ export default function OrderDetailPage() {
               </div>
             ))}
           </div>
+          {items.length > 0 && (
+            <Button
+              variant="secondary"
+              size="md"
+              fullWidth
+              icon="cart"
+              className="mt-2"
+              loading={reorderingId === order.id}
+              disabled={reorderingId !== null}
+              onClick={() => {
+                void reorder(order.id);
+              }}
+            >
+              {reorderingId === order.id ? 'Adding to cart…' : 'Reorder these items'}
+            </Button>
+          )}
           <div className="mt-2 border-t border-slate-200 pt-2">
             <KeyValue label="Subtotal" value={formatNpr(order.subtotal)} />
             <KeyValue

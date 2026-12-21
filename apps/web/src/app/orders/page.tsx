@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { OrderStatusBadge, PaymentMethodBadge } from '@/components/StatusBadge';
 import { Icon } from '@/components/icons';
 import { Button, EmptyState, ErrorState, LoadingState } from '@/components/ui';
+import { useReorder } from '@/hooks/useReorder';
 import { errorMessage, listOrders } from '@/lib/api';
 import { formatDate, formatNpr } from '@/lib/format';
 import { ORDER_FILTERS, orderSummaryLine, type OrderFilterKey } from '@/lib/orders';
@@ -32,6 +33,7 @@ export default function OrdersPage() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { reorder, reorderingId } = useReorder();
   const seq = useRef(0);
 
   const loadFirst = useCallback(async (f: OrderFilterKey) => {
@@ -163,28 +165,50 @@ export default function OrdersPage() {
             )}
 
             <div className="space-y-3">
-              {orders.map((order) => (
-                <Link
-                  key={order.id}
-                  href={`/orders/${order.id}`}
-                  aria-label={`Order ${order.orderNo}`}
-                  className="card block p-4 transition hover:border-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="num text-[15px] font-bold leading-5 text-navy">{order.orderNo}</p>
-                    <OrderStatusBadge status={order.status} size="sm" />
+              {orders.map((order) => {
+                const busy = reorderingId === order.id;
+                return (
+                  <div key={order.id} className="card p-4">
+                    <Link
+                      href={`/orders/${order.id}`}
+                      aria-label={`Order ${order.orderNo}`}
+                      className="block rounded transition hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="num text-[15px] font-bold leading-5 text-navy">{order.orderNo}</p>
+                        <OrderStatusBadge status={order.status} size="sm" />
+                      </div>
+                      <p className="mt-2 text-sm text-ink">{orderSummaryLine(order)}</p>
+                      <p className="mt-0.5 text-xs text-muted">Placed on {formatDate(order.createdAt)}</p>
+                    </Link>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3">
+                      <PaymentMethodBadge method={order.paymentMethod} size="sm" short />
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={`/orders/${order.id}`}
+                          aria-label={`View order ${order.orderNo}`}
+                          className="flex items-center gap-1 rounded px-1 py-1 text-muted transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                        >
+                          <span className="num text-[15px] font-semibold text-ink">{formatNpr(order.total)}</span>
+                          <Icon name="chevronRight" className="h-4 w-4" />
+                        </Link>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          icon="refresh"
+                          loading={busy}
+                          disabled={reorderingId !== null}
+                          onClick={() => {
+                            void reorder(order.id);
+                          }}
+                        >
+                          {busy ? 'Adding…' : 'Buy again'}
+                        </Button>
+                      </div>
+                    </div>
                   </div>
-                  <p className="mt-2 text-sm text-ink">{orderSummaryLine(order)}</p>
-                  <p className="mt-0.5 text-xs text-muted">Placed on {formatDate(order.createdAt)}</p>
-                  <div className="mt-3 flex items-center justify-between border-t border-slate-200 pt-3">
-                    <PaymentMethodBadge method={order.paymentMethod} size="sm" short />
-                    <span className="flex items-center gap-1">
-                      <span className="num text-[15px] font-semibold text-ink">{formatNpr(order.total)}</span>
-                      <Icon name="chevronRight" className="h-4 w-4 text-muted" />
-                    </span>
-                  </div>
-                </Link>
-              ))}
+                );
+              })}
             </div>
 
             {orders.length < total ? (
