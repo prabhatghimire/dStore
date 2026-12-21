@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { ProductCard } from '@/components/ProductCard';
+import { ProductImage } from '@/components/ProductImage';
 import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
 import { Button, EmptyState, ErrorState, LoadingState, Notice, SectionHeader } from '@/components/ui';
@@ -13,6 +14,7 @@ import { formatDate, formatNpr } from '@/lib/format';
 import { stockInfo } from '@/lib/cart';
 import { useAuth } from '@/lib/auth';
 import { useCart } from '@/store/CartContext';
+import { useRecent } from '@/store/RecentContext';
 import { useSettings } from '@/store/SettingsContext';
 import type { Category, KhataStatement, Product } from '@/lib/types';
 
@@ -23,6 +25,7 @@ export default function HomePage() {
   const { retailer } = useAuth();
   const { settings } = useSettings();
   const cart = useCart();
+  const recent = useRecent();
   const { toast } = useToast();
 
   const [categories, setCategories] = useState<Category[]>([]);
@@ -228,6 +231,31 @@ export default function HomePage() {
                     </span>
                     <span className="line-clamp-2 text-[13px] font-semibold leading-[18px] text-ink">{cat.name}</span>
                     <span className="mt-0.5 text-xs text-muted">{cat.productCount} items</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {recent.items.length > 0 && (
+            <section className="mb-5">
+              <SectionHeader title="Recently viewed" subtitle="Pick up where you left off" />
+              <div className="-mx-1 flex gap-3 overflow-x-auto pb-2">
+                {recent.items.map((product) => (
+                  <button
+                    key={product.id}
+                    type="button"
+                    onClick={() => router.push(`/products/${product.id}`)}
+                    aria-label={`View ${product.name}`}
+                    className="card w-[120px] shrink-0 p-2 text-left transition hover:border-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                  >
+                    <ProductImage uri={product.imageUrl} size={56} />
+                    <span className="mt-2 line-clamp-2 min-h-[34px] text-[13px] font-semibold leading-[17px] text-ink">
+                      {product.name}
+                    </span>
+                    <span className="num mt-0.5 block truncate text-xs font-bold text-ink">
+                      {formatNpr(product.price)}
+                    </span>
                   </button>
                 ))}
               </div>

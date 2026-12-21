@@ -5,6 +5,7 @@ import { Monitoring } from '@/components/Monitoring';
 import { ToastProvider } from '@/components/Toast';
 import { AuthProvider } from '@/lib/auth';
 import { CartProvider } from '@/store/CartContext';
+import { RecentProvider } from '@/store/RecentContext';
 import { SavedProvider } from '@/store/SavedContext';
 import { SettingsProvider } from '@/store/SettingsContext';
 
@@ -26,10 +27,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AuthProvider>
             <CartProvider>
               <SavedProvider>
-                <SettingsProvider>
-                  <Monitoring />
-                  <AppShell>{children}</AppShell>
-                </SettingsProvider>
+                <RecentProvider>
+                  <SettingsProvider>
+                    <Monitoring />
+                    <AppShell>{children}</AppShell>
+                  </SettingsProvider>
+                </RecentProvider>
               </SavedProvider>
             </CartProvider>
           </AuthProvider>

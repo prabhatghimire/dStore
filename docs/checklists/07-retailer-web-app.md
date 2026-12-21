@@ -24,6 +24,7 @@
 - [x] Home: store notice, search, khata chip, credit summary, category tiles, featured products, loading/empty/error
 - [x] Catalog: category chips, debounced search, pagination, empty states, stock sync notices
 - [x] Quick order page: exact SKU lookup, MOQ/stock validation, editable list, add all to cart
+- [x] Recently viewed strip on Home, persisted per device
 - [x] Recent searches remembered on the catalog (chips with remove and clear)
 - [x] Product detail: quantity stepper at MOQ, stock notices, line total, add to cart, unavailable state
 - [x] Cart: line items, stepper limits, remove, clear, subtotal, delivery estimate, minimum-order and credit warnings

@@ -12,6 +12,7 @@ import { getProduct, isApiError } from '@/lib/api';
 import { maxQtyFor, minQtyFor, stockInfo } from '@/lib/cart';
 import { formatNpr } from '@/lib/format';
 import { useCart } from '@/store/CartContext';
+import { useRecent } from '@/store/RecentContext';
 import { useSaved } from '@/store/SavedContext';
 import type { Product } from '@/lib/types';
 
@@ -21,6 +22,7 @@ export default function ProductDetailPage() {
   const productId = String(params.id);
   const cart = useCart();
   const savedList = useSaved();
+  const { remember: rememberProduct } = useRecent();
   const { toast } = useToast();
 
   const [product, setProduct] = useState<Product | null>(null);
@@ -37,6 +39,7 @@ export default function ProductDetailPage() {
       const fresh = await getProduct(productId);
       setProduct(fresh);
       cart.syncProducts([fresh]);
+      rememberProduct(fresh);
       capture('product_viewed', {
         product_id: fresh.id,
         category_id: fresh.categoryId,
