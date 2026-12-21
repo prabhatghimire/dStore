@@ -5,5 +5,10 @@
     "noUncheckedIndexedAccess": false,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["index.ts", "App.tsx", "src/**/*.ts", "src/**/*.tsx", "expo-env.d.ts"]
+  "include": [
+    "index.ts",
+    "App.tsx",
+    "src/**/*.ts",
+    "src/**/*.tsx"
+  ]
 }
