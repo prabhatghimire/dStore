@@ -106,4 +106,20 @@ describe('NotificationsService against PostgreSQL (integration)', () => {
     const ids = new Set([...page1.items, ...page2.items].map((n) => n.id));
     expect(ids.size).toBe(4);
   });
+
+  it('lets the office send a message to one shop', async () => {
+    const sent = await svc.retailers.sendNotification(r1.retailer.id, {
+      title: '  Price update  ',
+      body: '  New rates from Monday.  ',
+    });
+    expect(sent).toMatchObject({ type: 'MESSAGE', title: 'Price update', body: 'New rates from Monday.' });
+
+    const list = await svc.notifications.listForRetailer(r1.retailer.id, { take: '1' });
+    expect(list.items[0]).toMatchObject({ type: 'MESSAGE', title: 'Price update', readAt: null });
+    expect((await svc.notifications.listForRetailer(r2.retailer.id, {})).items).toEqual([]);
+
+    await expect(
+      svc.retailers.sendNotification('00000000-0000-0000-0000-000000000000', { title: 'x', body: 'y' }),
+    ).rejects.toThrow(NotFoundException);
+  });
 });

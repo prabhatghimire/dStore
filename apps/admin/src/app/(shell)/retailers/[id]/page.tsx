@@ -191,6 +191,36 @@ export default function RetailerDetailPage() {
     }
   }
 
+  // --------------------------------------------------------- message the shop
+  const [msgTitle, setMsgTitle] = useState('');
+  const [msgBody, setMsgBody] = useState('');
+  const [msgError, setMsgError] = useState<string | null>(null);
+  const [sendingMsg, setSendingMsg] = useState(false);
+
+  async function sendMessage(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (sendingMsg) return;
+    if (!msgTitle.trim() || !msgBody.trim()) {
+      setMsgError('Enter a title and a message.');
+      return;
+    }
+    setSendingMsg(true);
+    setMsgError(null);
+    try {
+      await api.post(`/admin/retailers/${id}/notifications`, {
+        title: msgTitle.trim(),
+        body: msgBody.trim(),
+      });
+      success('Notification sent to the shop.');
+      setMsgTitle('');
+      setMsgBody('');
+    } catch (err) {
+      setMsgError(errorMessage(err));
+    } finally {
+      setSendingMsg(false);
+    }
+  }
+
   // ------------------------------------------------------------ edit profile
   const [editOpen, setEditOpen] = useState(false);
   const [editForm, setEditForm] = useState({
@@ -591,6 +621,37 @@ export default function RetailerDetailPage() {
                 <dd className="num mt-0.5 font-semibold text-ink">{formatNPR(retailer.creditLimit)}</dd>
               </div>
             </dl>
+          </Card>
+
+          <Card title="Message this shop" subtitle="Shows in the retailer app and web notifications">
+            <form onSubmit={sendMessage} className="space-y-3 px-4 py-4 sm:px-5">
+              <Field label="Title" required>
+                <input
+                  className="input"
+                  maxLength={80}
+                  value={msgTitle}
+                  onChange={(e) => setMsgTitle(e.target.value)}
+                  placeholder="e.g. Price update"
+                  disabled={sendingMsg}
+                />
+              </Field>
+              <Field label="Message" required hint="Up to 300 characters.">
+                <textarea
+                  className="input resize-none"
+                  rows={3}
+                  maxLength={300}
+                  value={msgBody}
+                  onChange={(e) => setMsgBody(e.target.value)}
+                  placeholder="e.g. New rates from Monday."
+                  disabled={sendingMsg}
+                />
+              </Field>
+              <p className="num text-right text-xs text-muted">{msgBody.length}/300</p>
+              {msgError ? <InlineError message={msgError} /> : null}
+              <Button type="submit" size="sm" loading={sendingMsg} disabled={sendingMsg}>
+                Send notification
+              </Button>
+            </form>
           </Card>
 
           <Card title="Order history">

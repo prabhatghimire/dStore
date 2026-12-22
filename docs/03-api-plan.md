@@ -89,6 +89,7 @@ Side effects: `DISPATCHED` deducts stock, sets `dispatchedAt`, and posts a `CRED
 | POST | `/admin/retailers/:id/approve` | PENDING → APPROVED (optional `creditLimit`) |
 | POST | `/admin/retailers/:id/suspend` | APPROVED → SUSPENDED |
 | POST | `/admin/retailers/:id/payments` | `{ amount, method, reference?, note?, receivedAt? }` — record khata payment |
+| POST | `/admin/retailers/:id/notifications` | `{ title ≤ 80, body ≤ 300 }` — send an office message to the shop's in-app notifications |
 | GET | `/admin/retailers/:id/ledger?take=&skip=` | Same statement shape as `GET /me/khata`: `{ balance, creditLimit, pendingCredit, availableCredit, entries[], total }` |
 | GET | `/admin/retailers/:id/payments` | Payment history `{ items, total }` |
 

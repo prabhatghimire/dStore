@@ -104,3 +104,15 @@ export class UpdateMyProfileDto {
   @MaxLength(80)
   area?: string;
 }
+
+export class SendNotificationDto {
+  @IsString()
+  @IsNotEmpty({ message: 'Enter a notification title' })
+  @MaxLength(80)
+  title!: string;
+
+  @IsString()
+  @IsNotEmpty({ message: 'Enter a notification message' })
+  @MaxLength(300)
+  body!: string;
+}

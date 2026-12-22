@@ -7,6 +7,7 @@ import { RetailersService } from './retailers.service';
 import {
   ApproveRetailerDto,
   CreateRetailerDto,
+  SendNotificationDto,
   UpdateMyProfileDto,
   UpdateRetailerDto,
 } from './retailers.dto';
@@ -67,6 +68,12 @@ export class RetailersController {
   @Post(':id/payments')
   recordPayment(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: RecordPaymentDto) {
     return this.khata.recordPayment(id, dto, user.sub);
+  }
+
+  @Roles(Role.ADMIN, Role.MANAGER)
+  @Post(':id/notifications')
+  sendNotification(@Param('id') id: string, @Body() dto: SendNotificationDto) {
+    return this.retailers.sendNotification(id, dto);
   }
 
   @Roles(Role.ADMIN, Role.MANAGER)

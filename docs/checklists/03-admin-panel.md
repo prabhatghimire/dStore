@@ -49,6 +49,7 @@
 - [x] Detail: profile edit, credit limit, outstanding/available, order stats
 - [x] Ledger table with running balance; record payment form; payments history
 - [x] Create retailer form (walk-in onboarding at the counter)
+- [x] Send an in-app notification to a shop from the retailer detail page
 
 ## Settings
 

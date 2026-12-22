@@ -2,9 +2,11 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { Prisma, RetailerStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { round2, serializeRetailer, toInt } from '../common/serialize';
+import { serializeNotification } from '../notifications/notifications.service';
 import {
   ApproveRetailerDto,
   CreateRetailerDto,
+  SendNotificationDto,
   UpdateMyProfileDto,
   UpdateRetailerDto,
 } from './retailers.dto';
@@ -159,6 +161,21 @@ export class RetailersService {
       include: { user: true, _count: { select: { orders: true } } },
     });
     return serializeRetailer(retailer);
+  }
+
+  /** Sends an office message to one shop's in-app notification list. */
+  async sendNotification(id: string, dto: SendNotificationDto) {
+    const retailer = await this.prisma.retailer.findUnique({ where: { id } });
+    if (!retailer) throw new NotFoundException('Retailer not found');
+    const notification = await this.prisma.notification.create({
+      data: {
+        retailerId: id,
+        type: 'MESSAGE',
+        title: dto.title.trim(),
+        body: dto.body.trim(),
+      },
+    });
+    return serializeNotification(notification);
   }
 
   // ------------------------------------------------------------ retailer self
