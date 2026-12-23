@@ -141,10 +141,25 @@ export class RetailersService {
 
     const data: Prisma.RetailerUpdateInput = { status: 'APPROVED' };
     if (dto.creditLimit !== undefined) data.creditLimit = dto.creditLimit;
-    const retailer = await this.prisma.retailer.update({
-      where: { id },
-      data,
-      include: { user: true, _count: { select: { orders: true } } },
+    const creditLimit = dto.creditLimit ?? round2(existing.creditLimit.toNumber());
+    const retailer = await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.retailer.update({
+        where: { id },
+        data,
+        include: { user: true, _count: { select: { orders: true } } },
+      });
+      await tx.notification.create({
+        data: {
+          retailerId: id,
+          type: 'ACCOUNT',
+          title: 'Account approved',
+          body:
+            creditLimit > 0
+              ? `Your shop is active with a credit limit of NPR ${creditLimit.toFixed(2)}.`
+              : 'Your shop is now active. You can start placing orders.',
+        },
+      });
+      return updated;
     });
     return serializeRetailer(retailer);
   }
@@ -155,10 +170,21 @@ export class RetailersService {
     if (existing.status !== 'APPROVED') {
       throw new BadRequestException('Only an approved retailer can be suspended');
     }
-    const retailer = await this.prisma.retailer.update({
-      where: { id },
-      data: { status: 'SUSPENDED' },
-      include: { user: true, _count: { select: { orders: true } } },
+    const retailer = await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.retailer.update({
+        where: { id },
+        data: { status: 'SUSPENDED' },
+        include: { user: true, _count: { select: { orders: true } } },
+      });
+      await tx.notification.create({
+        data: {
+          retailerId: id,
+          type: 'ACCOUNT',
+          title: 'Account suspended',
+          body: 'Ordering is paused. Please contact the office.',
+        },
+      });
+      return updated;
     });
     return serializeRetailer(retailer);
   }

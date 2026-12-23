@@ -100,6 +100,14 @@ export class KhataService {
       const exists = await tx.retailer.findUnique({ where: { id: retailerId } });
       if (!exists) throw new NotFoundException('Retailer not found');
       const { payment, entry, balanceAfter } = await this.recordPaymentInTx(tx, retailerId, { ...dto, actorId });
+      const amountText = `NPR ${round2(dto.amount).toFixed(2)} received via ${dto.method}.`;
+      const body =
+        balanceAfter < 0
+          ? `${amountText} Advance balance NPR ${Math.abs(balanceAfter).toFixed(2)}.`
+          : `${amountText} Balance NPR ${balanceAfter.toFixed(2)}.`;
+      await tx.notification.create({
+        data: { retailerId, type: 'PAYMENT', title: 'Payment received', body },
+      });
       return {
         payment: serializePayment(payment),
         entry: serializeLedgerEntry(entry),

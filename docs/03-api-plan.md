@@ -32,6 +32,8 @@ Retailer token claims: `{ sub: userId, role: "RETAILER", retailerId }`. Admin cl
 | PATCH | `/me/notifications/:id/read` | Marks one notification read (404 if it belongs to another shop) |
 | POST | `/me/notifications/read-all` | Marks every unread notification read; returns `{ updated }` |
 
+Notifications are also written in the same transaction when the office approves or suspends a shop (`type: ACCOUNT`) and when the office records a khata payment (`type: PAYMENT`; COD collection is covered by the order status update instead). Office messages sent from the admin panel use `type: MESSAGE`. Order status changes use `type: ORDER_STATUS` with `orderId` set.
+
 ## 3. Catalog (auth: any; admin writes)
 
 | Method | Path | Access | Notes |

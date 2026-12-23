@@ -122,4 +122,38 @@ describe('NotificationsService against PostgreSQL (integration)', () => {
       svc.retailers.sendNotification('00000000-0000-0000-0000-000000000000', { title: 'x', body: 'y' }),
     ).rejects.toThrow(NotFoundException);
   });
+
+  it('notifies a shop when the account is approved and suspended', async () => {
+    const pending = await seedRetailer(prisma, { phone: '9822222225', status: 'PENDING' });
+    await svc.retailers.approve(pending.retailer.id, { creditLimit: 15000 });
+    await svc.retailers.suspend(pending.retailer.id);
+
+    const list = await svc.notifications.listForRetailer(pending.retailer.id, {});
+    expect(list.items.map((n) => [n.type, n.title, n.body])).toEqual([
+      ['ACCOUNT', 'Account suspended', 'Ordering is paused. Please contact the office.'],
+      ['ACCOUNT', 'Account approved', 'Your shop is active with a credit limit of NPR 15000.00.'],
+    ]);
+  });
+
+  it('notifies a shop when the office records a khata payment', async () => {
+    const shop = await seedRetailer(prisma, { phone: '9822222226', outstanding: 500 });
+    const res = await svc.khata.recordPayment(
+      shop.retailer.id,
+      { amount: 200, method: 'CASH' },
+      admin.user.id,
+    );
+    expect(res.outstanding).toBe(300);
+
+    const list = await svc.notifications.listForRetailer(shop.retailer.id, {});
+    expect(list.items[0]).toMatchObject({
+      type: 'PAYMENT',
+      title: 'Payment received',
+      body: 'NPR 200.00 received via CASH. Balance NPR 300.00.',
+      readAt: null,
+    });
+
+    await svc.khata.recordPayment(shop.retailer.id, { amount: 400, method: 'BANK' }, admin.user.id);
+    const afterAdvance = await svc.notifications.listForRetailer(shop.retailer.id, { take: '1' });
+    expect(afterAdvance.items[0].body).toBe('NPR 400.00 received via BANK. Advance balance NPR 100.00.');
+  });
 });

@@ -50,6 +50,7 @@
 - [x] Ledger table with running balance; record payment form; payments history
 - [x] Create retailer form (walk-in onboarding at the counter)
 - [x] Send an in-app notification to a shop from the retailer detail page
+- [x] Approving/suspending a shop and recording a khata payment notify that shop's retailer apps automatically
 
 ## Settings
 

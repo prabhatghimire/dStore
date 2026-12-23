@@ -515,6 +515,25 @@ describe('dStore API (e2e)', () => {
       expect(typeof notifications.body.unread).toBe('number');
       await api().get(`${PREFIX}/me/notifications`).set(bearer(adminToken)).expect(403);
 
+      await api()
+        .post(`${PREFIX}/admin/retailers/${r1.retailerId}/notifications`)
+        .set(bearer(adminToken))
+        .send({ title: 'Office note', body: 'Stock arrives tomorrow.' })
+        .expect(201);
+      await api()
+        .post(`${PREFIX}/admin/retailers/${r1.retailerId}/notifications`)
+        .set(bearer(r1.token))
+        .send({ title: 'Nope', body: 'Not allowed.' })
+        .expect(403);
+      const afterSend = await api().get(`${PREFIX}/me/notifications`).set(bearer(r1.token)).expect(200);
+      expect(afterSend.body.items[0]).toMatchObject({
+        type: 'MESSAGE',
+        title: 'Office note',
+        body: 'Stock arrives tomorrow.',
+        readAt: null,
+      });
+      expect(afterSend.body.unread).toBeGreaterThan(notifications.body.unread);
+
       const adminDetail = await api().get(`${PREFIX}/admin/orders/${orderId}`).set(bearer(adminToken)).expect(200);
       expect(adminDetail.body.retailer.phone).toBe(r1.phone);
 

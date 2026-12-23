@@ -59,7 +59,7 @@ No Redis, queues, file store or third-party gateways are required to run the MVP
 | `orders` | Cart-to-order, lifecycle, history | One transaction for status change + stock + ledger; no negative stock |
 | `khata` | Credit ledger, balances, payments | Append-only ledger; `balanceAfter` is computed in the same transaction; a `CREDIT` entry is a DEBIT (the shop owes more) and a `PAYMENT` is a CREDIT (it owes less); undelivered credit orders are reported as `pendingCredit` against the limit |
 | `dashboard` | KPIs and lists for the admin home | Read-only aggregates |
-| `notifications` | In-app order updates for retailers | Created in the same transaction as every order status change; read/unread per shop |
+| `notifications` | In-app updates for retailers (order status, account changes, khata payments, office messages) | Created in the same transaction as the change that triggers them; read/unread per shop |
 | `health` | Liveness probe | Public |
 
 ## 4. Order lifecycle
