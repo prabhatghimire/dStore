@@ -99,7 +99,7 @@ Note on COD accounting (D-15): COD uses the same khata ledger as credit sales. B
 - Guards: `JwtAuthGuard` + `RolesGuard`; every retailer route scopes to `req.user.retailerId` — a retailer can never read another retailer's order or ledger.
 - DTO whitelisting (`forbidNonWhitelisted: true`) on every write route.
 - CORS restricted to configured origins (`CORS_ORIGINS`).
-- Rate limiting: global throttle (60 req/min) with a stricter bucket on OTP request in a later hardening pass.
+- Rate limiting: `@nestjs/throttler` on the auth routes only (10 requests/min per IP per route; `AUTH_RATE_LIMIT`/`AUTH_RATE_TTL_MS` override), returning 429 with a friendly message and `Retry-After`. Catalogue and order traffic is not throttled.
 - No secrets in the repo; `.env` is git-ignored, `.env.example` is the contract.
 
 ## 7. Environments
@@ -114,7 +114,7 @@ Hosting target: client-owned cloud account, Docker images for API and admin, man
 
 ## 8. Observability and operations
 
-- API: structured request log (method, path, status, duration), `/api/v1/health`, error responses shaped `{ statusCode, message, error }`.
+- API: one JSON line per request on stdout (`level`, `msg: "request"`, `time`, `requestId`, method, path without query string, status, `durationMs`, plus `userId`/`role`/`retailerId` when signed in). Every response carries `X-Request-Id` (a safe caller value is echoed, otherwise a UUID is generated) so a client report can be matched to its log line; `/api/v1/health` is never logged and `REQUEST_LOG=off` mutes the lines while keeping the header. Health check `/api/v1/health`; error responses shaped `{ statusCode, message, error }`.
 - Database: nightly logical backup plus weekly restore test; documented in the handover checklist.
 - Backups and retention are the client's accounts; the repository documents the commands.
 - PostHog product analytics in the retailer web and mobile clients: opt-in through env tokens, identify by shop id only, autocapture and session replay off (`docs/09`).

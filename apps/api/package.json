@@ -2,7 +2,7 @@
   "name": "@dstore/api",
   "version": "0.1.0",
   "private": true,
-  "description": "dStore API \u2014 NestJS + Prisma + PostgreSQL",
+  "description": "dStore API — NestJS + Prisma + PostgreSQL",
   "scripts": {
     "build": "nest build",
     "start": "node dist/main.js",
@@ -26,6 +26,7 @@
     "@nestjs/jwt": "^11.0.0",
     "@nestjs/platform-express": "^11.0.0",
     "@nestjs/swagger": "^11.0.0",
+    "@nestjs/throttler": "^6.8.0",
     "@prisma/client": "^6.5.0",
     "bcryptjs": "^3.0.2",
     "class-transformer": "^0.5.1",

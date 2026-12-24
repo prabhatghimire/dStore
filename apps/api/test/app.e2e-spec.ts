@@ -192,6 +192,36 @@ describe('dStore API (e2e)', () => {
     expect(res.body.time).toBeTruthy();
   });
 
+  describe('request id', () => {
+    it('echoes a safe caller X-Request-Id on health and API responses', async () => {
+      const health = await api().get(`${PREFIX}/health`).set('X-Request-Id', 'health-probe-1').expect(200);
+      expect(health.headers['x-request-id']).toBe('health-probe-1');
+
+      const products = await api()
+        .get(`${PREFIX}/products`)
+        .set(bearer(adminToken))
+        .set('X-Request-Id', 'e2e-trace-42')
+        .expect(200);
+      expect(products.headers['x-request-id']).toBe('e2e-trace-42');
+    });
+
+    it('replaces a missing or unsafe X-Request-Id with a generated UUID', async () => {
+      const missing = await api().get(`${PREFIX}/products`).set(bearer(adminToken)).expect(200);
+      expect(missing.headers['x-request-id']).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+      );
+
+      const unsafe = await api()
+        .get(`${PREFIX}/products`)
+        .set(bearer(adminToken))
+        .set('X-Request-Id', 'bad id with spaces')
+        .expect(200);
+      expect(unsafe.headers['x-request-id']).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+      );
+    });
+  });
+
   // -------------------------------------------------------------------- auth
 
   describe('auth', () => {

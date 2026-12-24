@@ -15,6 +15,8 @@ All responses are JSON. Errors use the Nest shape `{ "statusCode": 400, "message
 | POST | `/auth/otp/verify` | public | `{ phone, code }` | `{ token, retailer }` |
 | POST | `/auth/register` | public | `{ phone, name, shopName, address?, area? }` | `{ status: "PENDING", message }` |
 | POST | `/auth/device-token` | retailer/admin | `{ token, platform }` | `{ ok: true }` |
+
+Auth routes (`/auth/admin/login`, `/auth/otp/request`, `/auth/otp/verify`, `/auth/register`) are rate limited to 10 requests per minute per IP per route (`AUTH_RATE_LIMIT`, `AUTH_RATE_TTL_MS`), answering `429 { statusCode, message }` with a `Retry-After` header. Other routes are not throttled.
 | GET | `/auth/me` | any | — | `{ user, retailer? }` |
 
 Retailer token claims: `{ sub: userId, role: "RETAILER", retailerId }`. Admin claims: `{ sub, role: "ADMIN" | "MANAGER" }`.

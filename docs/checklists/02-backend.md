@@ -65,9 +65,9 @@
 - [x] Test database isolated (`dstore_test`), migrated and truncated between suites
 - [x] All tests passing (`pnpm test:api`)
 - [ ] Lint clean
-- [ ] Rate limiting on auth routes
+- [x] Rate limiting on auth routes
 - [ ] Production SMS gateway plugged into OTP request
-- [ ] Structured request logging with request id
+- [x] Structured request logging with request id
 - [ ] Load smoke on staging (100 concurrent catalogue/order reads)
 
 ## Open integration items (Phase 2 hooks only)

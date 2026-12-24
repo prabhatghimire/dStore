@@ -24,17 +24,7 @@ async function bootstrap() {
   app.enableCors({
     origin: origins.length > 0 ? origins : true,
     credentials: true,
-  });
-
-  // Lightweight request log: method, path, status, duration.
-  app.use((req: any, res: any, next: () => void) => {
-    const started = Date.now();
-    res.on('finish', () => {
-      if (req.path === '/api/v1/health') return;
-      // eslint-disable-next-line no-console
-      console.log(`${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - started}ms`);
-    });
-    next();
+    exposedHeaders: ['X-Request-Id'],
   });
 
   if (!isProd()) {
